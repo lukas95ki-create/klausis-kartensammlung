@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101418">
+<meta name="description" content="Pokémon-Karten abhaken: Was habe ich, was fehlt noch?">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sammlung">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Klausis Kartensammlung</title>
+<style>
+/* Farben und Formen wie im Kartenbild-Finder */
+:root{color-scheme:dark;--bg:#101418;--panel:#1a2028;--line:#2a3340;--ink:#e8edf2;--muted:#9aa7b6;--tera:#5eead4;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.in{max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px}
+h1{font-size:20px;margin:0;flex:1}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}
+.btn.main{background:var(--tera);color:#06231f;border-color:var(--tera);font-weight:700}
+.langs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.langs button,.chips button{flex:none;background:none;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px}
+.langs [aria-pressed=true],.chips [aria-pressed=true]{background:var(--tera);border-color:var(--tera);color:#06231f;font-weight:700}
+.search{display:block;width:100%;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px}
+main{padding:16px;max-width:1272px;margin:0 auto}
+h2{font-size:18px;margin:26px 0 10px}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.set{display:block;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+.set b{display:block}
+.set small,.muted{color:var(--muted);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--tera)}
+.bar.full i{background:var(--gold)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
+.card{position:relative}
+.pic{display:block;position:relative;width:100%;aspect-ratio:63/88;border:3px solid transparent;border-radius:12px;padding:0;background:var(--panel);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain;display:block;filter:grayscale(1);opacity:.6}
+.has .pic{border-color:var(--tera)}
+.has .pic img{filter:none;opacity:1}
+.tick{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;background:#101418cc;border:2px solid var(--muted);display:grid;place-items:center;font-weight:800;font-size:18px}
+.has .tick{background:var(--tera);border-color:var(--tera);color:#06231f}
+.tag{position:absolute;left:6px;bottom:6px;background:#101418e6;border-radius:7px;padding:1px 7px;font-size:13px}
+.none{position:absolute;inset:0;display:grid;place-items:center;padding:12px;color:var(--muted);font-size:14px;text-align:center}
+.cap{display:flex;align-items:start;gap:6px;margin-top:5px;font-size:14px;line-height:1.3}
+.cap span{flex:1;overflow-wrap:anywhere}
+.cap small{display:block;color:var(--muted);font-size:13px}
+.zoom{background:none;border:0;min-width:44px;min-height:44px;margin:-6px -8px 0 0;color:var(--muted)}
+.qty{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:10px;margin-top:4px}
+.qty button{background:none;border:0;min-width:44px;min-height:44px;font-size:20px}
+#more{display:block;margin:20px auto}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(560px,94vw);max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#000b}
+dialog h2{margin-top:0}
+dialog .btn{margin:4px 4px 4px 0}
+#big{display:block;margin:0 auto 12px;max-width:100%;max-height:66dvh;border-radius:14px}
+textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px;padding:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#101418;border-radius:12px;padding:10px 16px;z-index:9;max-width:92vw}
+@media(max-width:480px){main{padding:12px}h1{font-size:17px;line-height:1.2}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.cap{font-size:13px}.zoom{display:none}.tick{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top">
+    <button class="btn" id="back" hidden>‹ Sets</button>
+    <h1 id="title">Klausis Kartensammlung</h1>
+    <button class="btn main" id="install" hidden>Installieren</button>
+    <button class="btn" id="transfer">Übertragen</button>
+  </div>
+  <div class="langs" id="langs"></div>
+  <input class="search" id="q" type="search" autocomplete="off" aria-label="Karte oder Set suchen" placeholder="Karte suchen: Glurak oder 4/102">
+</div></header>
+<main id="main"><p class="muted">Karten werden geladen …</p></main>
+
+<dialog id="dlgCard">
+  <img id="big" alt="">
+  <h2 id="bigName"></h2><p class="muted" id="bigInfo"></p>
+  <button class="btn" id="prev">‹ Zurück</button><button class="btn main" id="bigTick"></button><button class="btn" id="next">Weiter ›</button><button class="btn" id="closeCard">Schließen</button>
+</dialog>
+<dialog id="dlgMove">
+  <h2>Sammlung auf ein anderes Gerät bringen</h2>
+  <p>Handy und PC speichern getrennt. Schick dir den Link, zum Beispiel per WhatsApp, und öffne ihn auf dem anderen Gerät. Dort wird beides zusammengeführt, je Karte gilt die neueste Änderung.</p>
+  <button class="btn main" id="copyLink">Link kopieren</button>
+  <textarea id="linkText" readonly aria-label="Übertragungslink"></textarea>
+  <h2>Link hier einlesen</h2>
+  <p class="muted">Nutzt du die App vom iPhone-Startbildschirm, füge den Link vom anderen Gerät hier ein.</p>
+  <input class="search" id="pasteLink" autocomplete="off" aria-label="Link vom anderen Gerät" placeholder="Link einfügen">
+  <button class="btn" id="readLink">Einlesen</button>
+  <h2>Sicherung als Datei</h2>
+  <p class="muted">Löschst du die Browserdaten, ist die Sammlung auf diesem Gerät weg. Sichere sie deshalb ab und zu.</p>
+  <button class="btn" id="save">Datei speichern</button><button class="btn" id="load">Datei einlesen</button>
+  <input type="file" id="file" accept=".json" hidden>
+  <p><button class="btn" id="closeMove">Schließen</button></p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LANGS=[['de','Deutsch'],['en','Englisch'],['ja','Japanisch'],['ko','Koreanisch'],['zh','Chinesisch'],['tw','Chinesisch (Taiwan)']];
+const LNAME={en:'englisch',de:'deutsch',ja:'japanisch'};
+const ERAS=['Mega-Entwicklung','Karmesin & Purpur','Gem Packs','Collect 151','Schwert & Schild','Sonne & Mond','XY','Klassik (1996–2002)','Promos & Boxen'];
+// Karte im Katalog: [Nr, Name, Bild, Originalname, Ersatzbild-Sprache, Variante, Zweitbild, feste ID]
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+function url(i,big){
+  if(!i) return '';
+  const k=i[0], r=i.slice(1);
+  if(k==='t') return `https://assets.tcgdex.net/${r}/${big?'high':'low'}.webp`;
+  if(k==='i') return `https://images.pokemontcg.io/${r}${big?'_hires':''}.png`;
+  if(k==='l') return `https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpc/${r}_${big?'LG':'SM'}.png`;
+  if(k==='k') return `https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/${r}.webp`;
+  if(k==='z') return 'https://pokezentrum.de/wp-content/uploads/'+enc(decodeURI(r));
+  const [path,size]=r.split('~'), own=path.endsWith('!');
+  if(own) return 'https://media.pokipair.com/'+enc(path.slice(0,-1));
+  return 'https://media.pokipair.com/'+enc(path)+(size&&!big?'-'+size:'')+'.png';
+}
+
+/* ---------- Bestand: {"de|sv08|12":[Anzahl, Zeitstempel in Sekunden]} ---------- */
+const KEY='klausi_sammlung_v1';
+let own={};
+try{ own=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){}
+const now=()=>Math.floor(Date.now()/1000);
+const qty=k=>own[k]?own[k][0]:0;
+function persist(){
+  try{ localStorage.setItem(KEY,JSON.stringify(own)); return true; }
+  catch(e){ toast('Speichern hat nicht geklappt. Bitte über „Übertragen“ eine Datei sichern.'); return false; }
+}
+function setQty(k,n){ own[k]=[Math.max(0,n),now()]; persist(); }
+function merge(o){
+  let n=0;
+  for(const k in o){
+    const v=o[k];
+    if(!Array.isArray(v)||!Number.isFinite(v[0])||!Number.isFinite(v[1])||!/^(de|en|ja|ko|zh|tw)\|/.test(k)) continue;
+    if(!own[k]||v[1]>own[k][1]){ own[k]=[Math.max(0,Math.floor(v[0])),v[1]]; n++; }
+  }
+  persist(); return n;
+}
+addEventListener('storage',e=>{ if(e.key===KEY){ try{ own=JSON.parse(e.newValue)||{}; }catch(x){} render(); } });
+
+/* ---------- Katalog laden, je Sprache eine Datei ---------- */
+let lang='de', setId='', filter='all', shown=0, list=[], cur=-1;
+try{ const l=localStorage.getItem('klausi_sprache'); if(LANGS.some(x=>x[0]===l)) lang=l; }catch(e){}
+const loading={};
+function load(l){
+  return loading[l]??=new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src=`katalog/${l}.js`;
+    s.onload=()=>{
+      for(const st of KATALOG[l]) st.c.forEach(c=>{ c.key=`${l}|${st.id}|${c[7]||c[0]}`; c.set=st; });
+      ok();
+    };
+    s.onerror=()=>{ delete loading[l]; no(); };
+    document.head.append(s);
+  });
+}
+const sets=()=>(window.KATALOG||{})[lang]||[];
+const count=s=>s.c.reduce((n,c)=>n+(qty(c.key)>0),0);
+const bar=(a,b)=>`<div class="bar${a===b?' full':''}"><i style="width:${a/b*100}%"></i></div>`;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-\s]+/g,' ').trim();
+
+/* ---------- Anzeige ---------- */
+async function render(){
+  $('langs').innerHTML=LANGS.map(([k,n])=>`<button data-l="${k}" aria-pressed="${k===lang}">${n}</button>`).join('');
+  const want=lang;
+  try{ await load(want); }
+  catch(e){ if(want===lang) $('main').innerHTML='<p>Der Kartenkatalog konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</p>'; return; }
+  if(want!==lang) return;
+  const q=norm($('q').value), s=sets().find(x=>x.id===setId);
+  $('back').hidden=!s&&!q;
+  $('title').textContent=s&&!q?s.n:q?'Suche':'Klausis Kartensammlung';
+  if(q) return search(q);
+  if(s) return showSet(s);
+  home();
+}
+function setTile(s){
+  const h=count(s);
+  return `<button class="set" data-s="${esc(s.id)}"><b>${esc(s.n)}</b><small>${esc([s.id,s.d.slice(0,4),s.o].filter(Boolean).join(' · '))}</small>${bar(h,s.c.length)}<small>${h} von ${s.c.length}${h===s.c.length?', komplett':`, ${s.c.length-h} fehlen`}</small></button>`;
+}
+function home(){
+  const all=sets(), have=all.reduce((n,s)=>n+count(s),0), begun=all.filter(s=>count(s));
+  $('main').innerHTML=`<p><b>${have.toLocaleString('de')}</b> von ${all.reduce((n,s)=>n+s.c.length,0).toLocaleString('de')} Karten abgehakt (${LANGS.find(l=>l[0]===lang)[1]})</p>`+
+    (begun.length?`<h2>Angefangene Sets</h2><div class="sets">${begun.map(setTile).join('')}</div>`:'')+
+    ERAS.map(e=>{ const x=all.filter(s=>s.s===e); return x.length?`<h2>${esc(e)}</h2><div class="sets">${x.map(setTile).join('')}</div>`:''; }).join('');
+}
+function showSet(s){
+  $('main').innerHTML=`<div id="prog"></div><div class="chips">${[['all','Alle'],['miss','Fehlen noch'],['have','Habe ich']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div><div class="grid" id="grid"></div><button class="btn" id="more" hidden>Mehr anzeigen</button>`;
+  progress(s);
+  start(s.c.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have')),filter==='miss'?'Hier fehlt keine Karte mehr.':'Noch keine Karte abgehakt.');
+}
+function progress(s){
+  const p=$('prog'); if(!p||!s) return;
+  const h=count(s);
+  p.innerHTML=`<p><b>${h}</b> von ${s.c.length} Karten, ${s.c.length-h} fehlen <span class="muted">· ${esc([s.id,s.o].filter(Boolean).join(' · '))}</span></p>${bar(h,s.c.length)}`;
+}
+function search(q){
+  const m=q.match(/^([a-z]*\d+[a-z]?)\s*\/\s*([a-z]*\d+)$/), strip=x=>String(x).toLowerCase().replace(/^([a-z]*)0+(?=\d)/,'$1');
+  const hitSets=m?[]:sets().filter(s=>norm(s.n).includes(q)||norm(s.o).includes(q)||s.id.toLowerCase()===q);
+  const res=[];
+  for(const s of sets()) for(const c of s.c){
+    if(m){
+      const own=String(c[0]).toLowerCase().match(/(\S+)\/(\S+)$/);
+      if(own?strip(own[1])===strip(m[1])&&strip(own[2])===strip(m[2]):strip(c[0])===strip(m[1])&&String(s.t)===strip(m[2])) res.push(c);
+    }else if(norm(c[1]).includes(q)||(c[3]&&norm(c[3]).includes(q))||strip(c[0])===strip(q)) res.push(c);
+  }
+  $('main').innerHTML=(hitSets.length?`<h2>Sets</h2><div class="sets">${hitSets.map(setTile).join('')}</div>`:'')+`<h2>${res.length.toLocaleString('de')} ${res.length===1?'Karte':'Karten'} gefunden</h2><div class="grid" id="grid"></div><button class="btn" id="more" hidden>Mehr anzeigen</button>`;
+  start(res,'Keine Karte gefunden. Prüfe oben die Sprache oder such nach der Nummer, zum Beispiel 4/102.');
+}
+function start(l,empty){
+  list=l; shown=0; $('grid').innerHTML='';
+  if(!l.length){ $('grid').outerHTML=`<p class="muted">${empty}</p>`; return; }
+  more();
+}
+function more(){
+  $('grid').insertAdjacentHTML('beforeend',list.slice(shown,shown+120).map((c,i)=>cardHtml(c,shown+i)).join(''));
+  shown=Math.min(list.length,shown+120);
+  $('more').hidden=shown>=list.length;
+}
+const nr=c=>String(c[0]).startsWith('#')?'Bild '+c[0].slice(1):'Nr. '+c[0];
+const label=c=>c[1]||nr(c);
+function cardHtml(c,i){
+  const n=qty(c.key), found=!setId||$('q').value;
+  return `<div class="card${n?' has':''}" data-i="${i}"><button class="pic" aria-pressed="${n>0}" aria-label="${esc(label(c)+', '+nr(c)+(c[5]?', '+c[5]:''))} abhaken">`+
+    (c[2]?`<img loading="lazy" decoding="async" alt="" src="${esc(url(c[2]))}">`:`<span class="none">Kein Bild verfügbar</span>`)+
+    `<span class="tick">${n?'✓':''}</span>${c[4]?`<span class="tag">Bild ${LNAME[c[4]]}</span>`:''}</button>`+
+    `<div class="cap"><span>${esc(label(c))}<small>${esc([c[1]?nr(c):'',c[5],found?c.set.n:''].filter(Boolean).join(' · '))}</small></span><button class="zoom" aria-label="Groß ansehen">Groß</button></div>${qtyHtml(n)}</div>`;
+}
+const qtyHtml=n=>n?`<div class="qty"><button data-d="-1" aria-label="Eine weniger">−</button><span>${n}×</span><button data-d="1" aria-label="Eine mehr">+</button></div>`:'';
+function update(i){
+  const c=list[i], n=qty(c.key), el=document.querySelector(`.card[data-i="${i}"]`);
+  if(el){
+    el.classList.toggle('has',n>0);
+    el.querySelector('.pic').setAttribute('aria-pressed',n>0);
+    el.querySelector('.tick').textContent=n?'✓':'';
+    el.querySelector('.qty')?.remove(); el.insertAdjacentHTML('beforeend',qtyHtml(n));
+  }
+  if(!$('q').value) progress(sets().find(s=>s.id===setId));
+}
+// Bild fehlt beim Anbieter: erst das Zweitbild versuchen, dann Platzhalter
+document.addEventListener('error',e=>{
+  const img=e.target; if(img.tagName!=='IMG'||img.id==='big') return;
+  const c=list[img.closest('.card')?.dataset.i]; if(!c) return;
+  if(c[6]&&!img.dataset.alt){
+    img.dataset.alt=1; img.src=url(c[6]);
+    img.parentNode.insertAdjacentHTML('beforeend','<span class="tag">Bild '+(lang==='de'?'englisch':'japanisch')+'</span>');
+  }else img.outerHTML='<span class="none">Kein Bild verfügbar</span>';
+},true);
+
+/* ---------- Große Ansicht ---------- */
+function openCard(i){
+  const c=list[i]; if(!c) return; cur=i;
+  const b=$('big'); b.hidden=!c[2]; b.alt=label(c);
+  const tries=[url(c[2],1),url(c[2]),c[6]&&url(c[6],1)].filter(Boolean);
+  b.onerror=()=>{ tries.shift(); if(tries.length) b.src=tries[0]; else b.hidden=true; };
+  if(tries.length) b.src=tries[0];
+  $('bigName').textContent=label(c);
+  $('bigInfo').textContent=[c[3],nr(c),c[5],c.set.n].filter(Boolean).join(' · ');
+  $('bigTick').textContent=qty(c.key)?'✓ Habe ich':'Abhaken';
+  $('prev').disabled=!i; $('next').disabled=i>=list.length-1;
+  if(!$('dlgCard').open) $('dlgCard').showModal();
+}
+function toggle(i){ const k=list[i].key; setQty(k,qty(k)?0:1); update(i); }
+
+/* ---------- Übertragen ---------- */
+async function pack(){
+  const st=new Blob([JSON.stringify(own)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const a=new Uint8Array(await new Response(st).arrayBuffer());
+  let s=''; for(const x of a) s+=String.fromCharCode(x);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function unpack(t){
+  const a=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+async function readHash(){
+  const m=location.hash.match(/^#s=(.+)/); if(!m) return;
+  history.replaceState(null,'',location.pathname+location.search);
+  readCode(m[1]);
+}
+async function readCode(code){
+  try{ const n=merge(await unpack(code.trim())); toast(n?`Übertragen: ${n} Karten aktualisiert.`:'Alles war schon auf dem neuesten Stand.'); render(); }
+  catch(e){ toast('Der Link ist unvollständig. Bitte noch einmal kopieren.'); }
+}
+let tt; function toast(t){ const e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(tt); tt=setTimeout(()=>e.hidden=true,4500); }
+
+/* ---------- Bedienung ---------- */
+function go(id){ setId=id; filter='all'; $('q').value=''; if(id) history.pushState({s:id},''); render(); scrollTo(0,0); }
+addEventListener('popstate',e=>{ setId=e.state?.s||''; $('q').value=''; render(); });
+$('langs').onclick=e=>{ const l=e.target.dataset.l; if(!l) return; lang=l; setId=''; try{ localStorage.setItem('klausi_sprache',l); }catch(x){} $('main').innerHTML='<p class="muted">Karten werden geladen …</p>'; render(); };
+$('back').onclick=()=>{ if($('q').value){ $('q').value=''; render(); }else{ setId=''; history.replaceState(null,''); render(); } scrollTo(0,0); };
+let ti; $('q').oninput=()=>{ clearTimeout(ti); ti=setTimeout(()=>{ scrollTo(0,0); render(); },250); };
+$('main').onclick=e=>{
+  const s=e.target.closest('[data-s]'), f=e.target.closest('[data-f]'), card=e.target.closest('.card');
+  if(s) return go(s.dataset.s);
+  if(f){ filter=f.dataset.f; return render(); }
+  if(e.target.id==='more') return more();
+  if(!card) return;
+  const i=+card.dataset.i, d=e.target.closest('[data-d]');
+  if(d){ setQty(list[i].key,qty(list[i].key)+ +d.dataset.d); update(i); }
+  else if(e.target.closest('.zoom')||e.target.closest('.cap')) openCard(i);
+  else if(e.target.closest('.pic')) toggle(i);
+};
+$('bigTick').onclick=()=>{ toggle(cur); openCard(cur); };
+$('prev').onclick=()=>openCard(cur-1);
+$('next').onclick=()=>openCard(cur+1);
+$('closeCard').onclick=()=>$('dlgCard').close();
+$('dlgCard').onkeydown=e=>{ if(e.key==='ArrowLeft'&&cur>0) openCard(cur-1); if(e.key==='ArrowRight') openCard(cur+1); };
+$('transfer').onclick=async()=>{ $('dlgMove').showModal(); $('linkText').value=location.href.split('#')[0]+'#s='+await pack(); };
+$('closeMove').onclick=()=>$('dlgMove').close();
+$('copyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText($('linkText').value); $('copyLink').textContent='Kopiert'; }catch(e){ $('linkText').select(); $('copyLink').textContent='Markiert, bitte kopieren'; } setTimeout(()=>$('copyLink').textContent='Link kopieren',2500); };
+$('save').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(own)],{type:'application/json'})); a.download='kartensammlung-'+new Date().toLocaleDateString('sv')+'.json'; a.click(); };
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{ try{ const n=merge(JSON.parse(await e.target.files[0].text())); $('dlgMove').close(); toast(`${n} Karten eingelesen.`); render(); }catch(x){ toast('Diese Datei ist keine Sicherung der Sammlung.'); } e.target.value=''; };
+$('readLink').onclick=()=>{ const t=$('pasteLink').value.split('#s=')[1]; if(!t) return toast('Das ist kein Übertragungslink.'); $('pasteLink').value=''; $('dlgMove').close(); readCode(t); };
+// Installation: Chrome und Edge bieten sie über dieses Ereignis an
+let ask; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); ask=e; $('install').hidden=false; });
+$('install').onclick=()=>{ $('install').hidden=true; ask?.prompt(); };
+addEventListener('appinstalled',()=>$('install').hidden=true);
+if('serviceWorker' in navigator&&location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+addEventListener('hashchange',readHash);
+history.replaceState(null,'',location.href);
+render(); readHash();
+}
+</script>
+</body>
+</html>
