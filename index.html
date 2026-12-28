@@ -324,7 +324,7 @@ $('readLink').onclick=()=>{ const t=$('pasteLink').value.split('#s=')[1]; if(!t)
 let ask; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); ask=e; $('install').hidden=false; });
 $('install').onclick=()=>{ $('install').hidden=true; ask?.prompt(); };
 addEventListener('appinstalled',()=>$('install').hidden=true);
-if('serviceWorker' in navigator&&location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
 addEventListener('hashchange',readHash);
 history.replaceState(null,'',location.href);
