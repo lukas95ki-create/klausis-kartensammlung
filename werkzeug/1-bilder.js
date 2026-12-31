@@ -7,7 +7,7 @@ const html=fs.readFileSync(root+'/index.html','utf8');
 const url=new Function(html.match(/const enc=.*\n/)[0]+html.match(/function url\([\s\S]*?\n}/)[0]+'return url')();
 // Koreanische Trainerkarten sind anders nummeriert als japanische: nie das japanische Zweitbild nehmen
 const pics=c=>[...new Set((c[2]?.[0]==='k'?[c[2]]:[c[2],c[6]]).filter(Boolean))];
-const jobs=new Map(); for(const l in KATALOG) for(const s of KATALOG[l]) for(const c of s.c){ const p=pics(c); if(p.length&&!jobs.has(p[0])) jobs.set(p[0],p); }
+const jobs=new Map(); for(const l in KATALOG) for(const s of KATALOG[l]) for(const c of s.c){ if(c[4]==='bsp'||String(c[7]||'').startsWith('cm')) continue; const p=pics(c); if(p.length&&!jobs.has(p[0])) jobs.set(p[0],p); }
 fs.mkdirSync(out,{recursive:true});
 const done=new Set(), idx=out+'/index.txt', raw=out+'/bilder.raw';
 if(fs.existsSync(idx)) for(const x of fs.readFileSync(idx,'utf8').split('\n')) if(x) done.add(x);

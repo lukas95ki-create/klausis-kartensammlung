@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor as TP
 exec(open('gfind.py').read().split("for l in K:\n    x=")[0].replace("print","0 and print"))
 R='/home/user/klausis-kartensammlung/'
 import subprocess
-K=json.loads(subprocess.check_output(['node','-e',"globalThis.window=globalThis;const fs=require('fs');for(const l of ['de','en','ja','ko','zh','tw']){(0,eval)(fs.readFileSync('"+R+"katalog/'+l+'.js','utf8'));(0,eval)(fs.readFileSync('"+R+"selten/'+l+'.js','utf8'))};process.stdout.write(JSON.stringify([KATALOG,SELTEN]))"])); K,SEL=K
+K=json.loads(subprocess.check_output(['node','-e',"globalThis.window=globalThis;const fs=require('fs');for(const l of ['de','en','ja','ko','zh','tw','xx']){(0,eval)(fs.readFileSync('"+R+"katalog/'+l+'.js','utf8'));(0,eval)(fs.readFileSync('"+R+"selten/'+l+'.js','utf8'))};process.stdout.write(JSON.stringify([KATALOG,SELTEN]))"])); K,SEL=K
 rar={l:{f'{s}|{n}':r for s,d in SEL[l].items() for r,x in d.items() for n in x.split(',')} for l in K}
 zh=set('CSV5C|18587 CSV5C|18588 CSV5C|18589 151C-Gathering|12294 151C-Gathering|12295 151C-Gathering|12296 151C-Hope|12294 151C-Hope|12295 151C-Hope|12296 151C-Journey|12294 151C-Journey|12295 151C-Journey|12296 151C-Surprise|12294 151C-Surprise|12295 151C-Surprise|12296 CS5.5C|3399 CS4bC|4794 CS4bC|4795 collect-151-dream-figure-promo|21479 cs-u-promo-pack|14367 CS3aC|6017 CSM2bC|10464 CSM2bC|10488 CSM2bC|10701 CSM2bC|10702'.split())
 G={l:[] for l in K}

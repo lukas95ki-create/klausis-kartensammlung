@@ -1,7 +1,7 @@
 # Gemeinsames: Katalog, Seltenheiten und Logos lesen und schreiben
 import json,re,os
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))+'/'
-LANGS=['de','en','ja','ko','zh','tw']
+LANGS=['de','en','ja','ko','zh','tw','xx']
 def katalog(l):
     t=open(R+f'katalog/{l}.js',encoding='utf8').read(); i=t.index(f'KATALOG.{l}=')+len(f'KATALOG.{l}='); return json.loads(t[i:].strip().rstrip(';'))
 def selten(l):
