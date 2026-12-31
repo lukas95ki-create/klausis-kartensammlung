@@ -4,7 +4,7 @@ Web-App zum Abhaken von Pokémon-Karten in sieben Listen (Deutsch, Englisch, Jap
 
 - `index.html`: die ganze App
 - `katalog/<sprache>.js`: Kartenlisten, eine Karte ist `[Nr, Name, Bild, Originalname, Ersatzbild-Sprache, Variante, Zweitbild, feste ID]`. Bildkennung `bsp` heißt Beispielbild: gleiches Motiv aus einer anderen Ausgabe
-- `katalog/logos.js`, `logos/`: Original-Set-Logos. Sets ohne auffindbares Logo zeigen nur ihre schönste Karte, nichts wird nachgebaut
+- `katalog/logos.js`, `logos/`: Original-Set-Logos, für Japanisch und Koreanisch die Original-Packungen von den offiziellen Pokémon-Seiten (`logos/packung/`, erzeugt mit `werkzeug/logos/`). Sets ohne auffindbares Logo zeigen nur ihre schönste Karte, nichts wird nachgebaut
 - `scan.js`, `scan/`: Kartenscanner und Fingerabdrücke aller Kartenbilder. Läuft ganz auf dem Gerät, Fotos werden nicht hochgeladen
 - `selten/`: Seltenheit je Karte. Deutsch und Englisch aus pokemon-tcg-data und TCGdex, bei asiatischen Karten Lücken über gleiche Motive gefüllt, sonst ohne Angabe. Erzeugt mit `werkzeug/seltenheit/` (Quellen als `p/` und `t/` entpackt danebenlegen)
 - `werkzeug/`: erzeugt `scan/` neu, holt Preise, prüft die App. Die Skripte in `cardmarket/`, `seltenheit/` und `test/` erwarten ihre Daten in einem Arbeitsordner, Pfade oben in der Datei anpassen
