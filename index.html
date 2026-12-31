@@ -26,6 +26,7 @@ header{position:sticky;top:0;z-index:5;background:var(--rot);padding:10px 16px;b
 h1{font:400 25px/1.05 var(--titel);margin:0;flex:1;color:#fff}
 h2{font:400 23px/1.15 var(--titel);margin:30px 0 12px;scroll-margin-top:190px}
 .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}
+#transfer.err::after{content:" !";color:var(--gelb);font-weight:800}
 header .btn{background:#120e1040;border-color:#ffffff50;color:#fff}
 .btn.main,header .btn.main{background:var(--gelb);color:#231a00;border-color:var(--gelb);font-weight:700}
 .btn:disabled{opacity:.4;cursor:default}
@@ -153,7 +154,7 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
     <button class="btn" id="back" hidden>‹ Sets</button>
     <h1 id="title">Klausis Kartensammlung</h1>
     <button class="btn main" id="install" hidden>Installieren</button>
-    <button class="btn" id="transfer">Übertragen</button>
+    <button class="btn" id="transfer">Geräte</button>
   </div>
   <div class="langs" id="langs"></div>
   <input class="search" id="q" type="search" autocomplete="off" aria-label="Karte oder Set suchen" placeholder="Karte suchen: Glurak oder 4/102">
@@ -183,14 +184,18 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
   <button class="btn" id="prev">‹ Zurück</button><button class="btn main" id="bigTick"></button><button class="btn" id="next">Weiter ›</button><button class="btn" id="closeCard">Schließen</button>
 </dialog>
 <dialog id="dlgMove">
-  <h2>Sammlung auf ein anderes Gerät bringen</h2>
-  <p>Handy und PC speichern getrennt. Schick dir den Link, zum Beispiel per WhatsApp, und öffne ihn auf dem anderen Gerät. Dort wird beides zusammengeführt, je Karte gilt die neueste Änderung.</p>
+  <h2>Handy und PC automatisch gleich halten</h2>
+  <div id="syncOn" hidden><p><b>Eingeschaltet.</b> <span id="syncInfo" role="status"></span></p>
+  <button class="btn main" id="syncNow">Jetzt abgleichen</button><button class="btn" id="syncCopy">Link für weiteres Gerät kopieren</button><button class="btn" id="syncStop">Auf diesem Gerät ausschalten</button></div>
+  <p id="syncOff">Noch ausgeschaltet. Öffne deinen persönlichen Abgleich-Link auf jedem Gerät einmal oder füge ihn hier unten ein. Danach läuft alles von selbst.</p>
+  <h2>Link hier einlesen</h2>
+  <p class="muted">Nutzt du die App vom iPhone-Startbildschirm, füge den Link hier ein, statt ihn zu öffnen.</p>
+  <input class="search" id="pasteLink" autocomplete="off" aria-label="Link einfügen" placeholder="Link einfügen">
+  <button class="btn" id="readLink">Einlesen</button>
+  <h2>Einmalig per Link übertragen</h2>
+  <p>Geht auch ohne automatischen Abgleich. Schick dir den Link, zum Beispiel per WhatsApp, und öffne ihn auf dem anderen Gerät. Dort wird beides zusammengeführt, je Karte gilt die neueste Änderung.</p>
   <button class="btn main" id="copyLink">Link kopieren</button>
   <textarea id="linkText" readonly aria-label="Übertragungslink"></textarea>
-  <h2>Link hier einlesen</h2>
-  <p class="muted">Nutzt du die App vom iPhone-Startbildschirm, füge den Link vom anderen Gerät hier ein.</p>
-  <input class="search" id="pasteLink" autocomplete="off" aria-label="Link vom anderen Gerät" placeholder="Link einfügen">
-  <button class="btn" id="readLink">Einlesen</button>
   <h2>Sicherung als Datei</h2>
   <p class="muted">Löschst du die Browserdaten, ist die Sammlung auf diesem Gerät weg. Sichere sie deshalb ab und zu.</p>
   <button class="btn" id="save">Datei speichern</button><button class="btn" id="load">Datei einlesen</button>
@@ -230,19 +235,69 @@ const now=()=>Math.floor(Date.now()/1000);
 const qty=k=>own[k]?own[k][0]:0;
 function persist(){
   try{ localStorage.setItem(KEY,JSON.stringify(own)); return true; }
-  catch(e){ toast('Speichern hat nicht geklappt. Bitte über „Übertragen“ eine Datei sichern.'); return false; }
+  catch(e){ toast('Speichern hat nicht geklappt. Bitte über „Geräte“ eine Datei sichern.'); return false; }
 }
-function setQty(k,n){ own[k]=[Math.max(0,n),now()]; persist(); }
-function merge(o){
-  let n=0;
+// Zeit steigt je Karte immer, damit auch bei schnellen Klicks oder falsch gehender Uhr die letzte Änderung gewinnt
+function setQty(k,n){ own[k]=[Math.max(0,n),Math.max(now(),own[k]?own[k][1]+1:0)]; persist(); changed([k]); }
+function merge(o,fromSync){
+  let n=0; const ks=[];
   for(const k in o){
     const v=o[k];
     if(!Array.isArray(v)||!Number.isFinite(v[0])||!Number.isFinite(v[1])||!/^(de|en|ja|ko|zh|tw)\|/.test(k)) continue;
-    if(!own[k]||v[1]>own[k][1]){ own[k]=[Math.max(0,Math.floor(v[0])),v[1]]; n++; }
+    if(!own[k]||v[1]>own[k][1]||(v[1]===own[k][1]&&v[0]>own[k][0])){ own[k]=[Math.max(0,Math.floor(v[0])),v[1]]; n++; ks.push(k); }
   }
-  persist(); return n;
+  if(n) persist(); if(!fromSync) changed(ks); return n;
 }
 addEventListener('storage',e=>{ if(e.key===KEY){ try{ own=JSON.parse(e.newValue)||{}; }catch(x){} render(); } });
+
+/* ---------- Abgleich zwischen Geräten über eine private Google-Tabelle (werkzeug/Abgleich.gs) ----------
+   sync: {id: Web-App, key: Schlüssel, rev: letzter Stand, at: Zeitpunkt}. open: noch nicht gesendete Karten */
+const SKEY='klausi_abgleich', OKEY='klausi_abgleich_offen';
+const read=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))??d; }catch(e){ return d; } };
+const write=(k,v)=>{ try{ v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+let syncT, syncing=false, again=false, syncErr='';
+function changed(ks){
+  if(!ks.length||!read(SKEY)) return;
+  write(OKEY,[...new Set([...read(OKEY,[]),...ks])]); later(1500);
+}
+function later(ms){ clearTimeout(syncT); syncT=setTimeout(sync,ms); }
+async function sync(){
+  clearTimeout(syncT);
+  const s=read(SKEY); if(!s) return;
+  if(syncing){ again=true; return; }
+  syncing=true; showSync();
+  try{
+    const sent={}; for(const k of read(OKEY,[])) if(own[k]) sent[k]=own[k];
+    const a=await fetch(`https://script.google.com/macros/s/${s.id}/exec`,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:s.key,since:s.rev,changes:sent}),signal:AbortSignal.timeout(45000)});
+    const d=await a.json();
+    if(!d.ok) throw new Error(d.error==='key'?'key':'server');
+    if(read(SKEY)?.id!==s.id) return; // inzwischen ausgeschaltet oder neu verbunden
+    // Was während der Übertragung geändert wurde, bleibt offen
+    write(OKEY,read(OKEY,[]).filter(k=>!sent[k]||own[k]?.[1]!==sent[k][1]));
+    const n=merge(d.changes||{},true);
+    write(SKEY,{...s,rev:d.rev,at:Date.now()}); syncErr='';
+    if(n) refresh();
+  }catch(e){ syncErr=e.message==='key'?'Der Abgleich-Link gilt nicht mehr. Öffne auf diesem Gerät den aktuellen Link.':navigator.onLine===false?'Kein Internet. Wird nachgeholt, sobald du wieder online bist.':'Gerade nicht erreichbar. Wird automatisch noch einmal versucht.'; }
+  finally{ syncing=false; showSync(); if(read(SKEY)) later(again?500:document.hidden?300000:30000); again=false; }
+}
+// Neue Häkchen zeigen, ohne beim Blättern oder Scannen zu stören
+function refresh(){
+  if(bd?.leaf||document.querySelector('dialog[open]')) return void setTimeout(refresh,1200);
+  if(!$('main').querySelector('#body')&&$('q').value===''||mine){ const y=scrollY; render().then(()=>scrollTo(0,y)); return; }
+  document.querySelectorAll('.card[data-i]').forEach(e=>update(+e.dataset.i));
+}
+function connect(t){
+  const m=t.trim().match(/#sync=([A-Za-z0-9_-]{20,})\.([A-Za-z0-9]{32,})$/); if(!m) return false;
+  write(SKEY,{id:m[1],key:m[2],rev:0,at:0}); write(OKEY,Object.keys(own));
+  toast('Abgleich eingeschaltet. Deine Karten werden jetzt zusammengeführt.'); sync(); return true;
+}
+function showSync(){
+  const s=read(SKEY), n=read(OKEY,[]).length;
+  $('syncOn').hidden=!s; $('syncOff').hidden=!!s; $('transfer').classList.toggle('err',!!s&&!!syncErr);
+  if(s) $('syncInfo').textContent=syncErr||(syncing?'Wird abgeglichen …':s.at?`Zuletzt abgeglichen: ${new Date(s.at).toLocaleString('de',{dateStyle:'short',timeStyle:'short'})}`:'Noch nicht abgeglichen.')+(n&&!syncing?` ${n} ${n===1?'Karte wartet':'Karten warten'} noch.`:'');
+}
+addEventListener('online',()=>sync()); addEventListener('focus',()=>later(300));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden||read(OKEY,[]).length) sync(); });
 
 /* ---------- Katalog laden, je Sprache eine Datei ---------- */
 let lang='de', setId='', mine=false, view='binder', filter='all', shown=0, list=[], cur=-1;
@@ -512,6 +567,11 @@ async function unpack(t){
   return JSON.parse(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 }
 async function readHash(){
+  if(location.hash.startsWith('#sync=')){
+    const t=location.hash; history.replaceState(null,'',location.pathname+location.search);
+    if(!connect(t)) toast('Der Abgleich-Link ist unvollständig. Bitte noch einmal kopieren.');
+    return;
+  }
   const m=location.hash.match(/^#s=(.+)/); if(!m) return;
   history.replaceState(null,'',location.pathname+location.search);
   readCode(m[1]);
@@ -550,13 +610,16 @@ $('next').onclick=()=>openCard(cur+1);
 $('bigQty').onclick=e=>{ const d=e.target.dataset.d; if(!d) return; const k=list[cur].key; setQty(k,qty(k)+ +d); update(cur); openCard(cur); };
 $('closeCard').onclick=()=>$('dlgCard').close();
 $('dlgCard').onkeydown=e=>{ if(e.key==='ArrowLeft'&&cur>0) openCard(cur-1); if(e.key==='ArrowRight') openCard(cur+1); };
-$('transfer').onclick=async()=>{ $('dlgMove').showModal(); $('linkText').value=location.href.split('#')[0]+'#s='+await pack(); };
+$('transfer').onclick=async()=>{ $('dlgMove').showModal(); showSync(); $('linkText').value=location.href.split('#')[0]+'#s='+await pack(); };
 $('closeMove').onclick=()=>$('dlgMove').close();
 $('copyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText($('linkText').value); $('copyLink').textContent='Kopiert'; }catch(e){ $('linkText').select(); $('copyLink').textContent='Markiert, bitte kopieren'; } setTimeout(()=>$('copyLink').textContent='Link kopieren',2500); };
 $('save').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(own)],{type:'application/json'})); a.download='kartensammlung-'+new Date().toLocaleDateString('sv')+'.json'; a.click(); };
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{ try{ const n=merge(JSON.parse(await e.target.files[0].text())); $('dlgMove').close(); toast(`${n} Karten eingelesen.`); render(); }catch(x){ toast('Diese Datei ist keine Sicherung der Sammlung.'); } e.target.value=''; };
-$('readLink').onclick=()=>{ const t=$('pasteLink').value.split('#s=')[1]; if(!t) return toast('Das ist kein Übertragungslink.'); $('pasteLink').value=''; $('dlgMove').close(); readCode(t); };
+$('syncNow').onclick=()=>sync();
+$('syncCopy').onclick=async()=>{ const s=read(SKEY), l=location.href.split('#')[0]+`#sync=${s.id}.${s.key}`; try{ await navigator.clipboard.writeText(l); toast('Link kopiert. Nur an dich selbst schicken.'); }catch(e){ $('linkText').value=l; $('linkText').select(); } };
+$('syncStop').onclick=()=>{ write(SKEY,null); write(OKEY,null); syncErr=''; showSync(); };
+$('readLink').onclick=()=>{ if(connect($('pasteLink').value)){ $('pasteLink').value=''; showSync(); return; } const t=$('pasteLink').value.split('#s=')[1]; if(!t) return toast('Das ist kein Link aus der App.'); $('pasteLink').value=''; $('dlgMove').close(); readCode(t); };
 // Installation: Chrome und Edge bieten sie über dieses Ereignis an
 $('navSets').onclick=()=>go('');
 $('navMine').onclick=()=>go('*');
@@ -576,7 +639,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:') navigator.serviceW
 navigator.storage?.persist?.();
 addEventListener('hashchange',readHash);
 history.replaceState(null,'',location.href);
-render(); readHash();
+render(); readHash(); showSync(); if(read(SKEY)&&!syncing) sync();
 }
 </script>
 </body>

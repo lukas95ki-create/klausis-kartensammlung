@@ -10,7 +10,7 @@ Web-App zum Abhaken von Pokémon-Karten in sechs Sprachlisten. Installierbar auf
 - `titel.woff2`: Schrift Lilita One (SIL Open Font License)
 - `sw.js`, `manifest.webmanifest`: Installation und Offline-Start
 
-Der Bestand liegt nur im Browser des Nutzers (`localStorage`, Schlüssel `klausi_sammlung_v1`, Einträge `sprache|set|karte`).
+Der Bestand liegt im Browser des Nutzers und, wenn eingeschaltet, in einer privaten Google-Tabelle (`localStorage`, Schlüssel `klausi_sammlung_v1`, Einträge `sprache|set|karte`).
 Set-IDs und Kartennummern deshalb nie umbenennen, sonst gehen Häkchen verloren.
 
 ## Neue Karten scannbar machen
@@ -22,3 +22,14 @@ Nach jeder Änderung am Katalog, sonst kennt der Scanner die neuen Karten nicht:
     python3 werkzeug/2-abdruecke.py /tmp/bilder
 
 Schwellen in `scan.js`: `LIVE` für die automatische Erkennung, `SURE` für „Erkannt“ statt „Unsicher“, `TWIN` für Karten mit gleichem Motiv.
+
+## Handy und PC abgleichen
+
+Eine private Google-Tabelle hält den gemeinsamen Stand. Schlüssel und Link stehen nur dort, nie in diesem Repo.
+
+1. Neue Google-Tabelle anlegen, Erweiterungen > Apps Script, Inhalt von `werkzeug/Abgleich.gs` einfügen, speichern
+2. Funktion `einrichten` ausführen und den Zugriff erlauben
+3. Bereitstellen > Neue Bereitstellung > Web-App, ausführen als „Ich“, Zugriff „Jeder“. Die URL kopieren
+4. In der Tabelle im Blatt „Einrichtung“ die URL in B1 einfügen. In B2 steht dann der Link für die Geräte
+
+Je Karte gilt die neueste Änderung. Gesendet werden nur Änderungen, offline Geändertes wird nachgeholt.
