@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sammlung">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <title>Klausis Kartensammlung</title>
 <style>
 @font-face{font-family:Text;src:url(text.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -238,8 +238,8 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
 #guide.hit{border-color:var(--akz)}
 #guide.busy::after{content:"";position:absolute;left:0;right:0;height:2px;background:#fff;box-shadow:0 0 14px 1px #fff9;animation:lauf 1.6s ease-in-out infinite alternate}
 @keyframes lauf{from{top:2%}to{top:97%}}
-.stop{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;display:flex;justify-content:space-between;gap:10px}
-.stop select,.stop .btn,.sbot .btn{margin:0;background:#15161ad9;border:1px solid #ffffff40;border-radius:999px;min-height:46px;padding:0 16px}
+.stop{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;display:flex;justify-content:flex-end;gap:10px}
+.stop .btn,.sbot .btn{margin:0;background:#15161ad9;border:1px solid #ffffff40;border-radius:999px;min-height:46px;padding:0 16px}
 #hint{position:absolute;left:16px;right:16px;bottom:calc(134px + env(safe-area-inset-bottom,0px));text-align:center;margin:0;text-shadow:0 1px 4px #000;font-weight:550}
 .sbot{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;justify-items:center}
 #shoot{width:80px;height:80px;border-radius:50%;background:#fff;border:6px solid #15161a;box-shadow:0 0 0 4px #fff;padding:0}
@@ -292,7 +292,7 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="still" hidden></canvas>
   <div id="guide"></div>
-  <div class="stop"><select id="scanLang" aria-label="Sprache der Karte"></select><button class="btn" id="scanClose">Schließen</button></div>
+  <div class="stop"><button class="btn" id="scanClose">Schließen</button></div>
   <p id="hint" role="status"></p>
   <div class="sbot"><button class="btn" id="pick">Foto wählen</button><button id="shoot" aria-label="Jetzt erkennen"></button><button class="btn" id="torch" hidden>Licht</button></div>
   <input type="file" id="photo" accept="image/*" hidden>

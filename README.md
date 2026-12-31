@@ -32,6 +32,8 @@ Nach jeder Änderung am Katalog, sonst kennt der Scanner die neuen Karten nicht 
     node werkzeug/1-bilder.js /tmp/bilder
     python3 werkzeug/2-abdruecke.py /tmp/bilder
 
+Bei gleichem Motiv entscheidet die Schrift auf der Karte über die Sprache: ein kleines Faltungsnetz (`scan/schrift.bin`, 80 KB) liest das ganze Kartenbild. Neu lernen (`werkzeug/schrift/`, braucht PyTorch): `laden.js` holt Lernbilder, `wm.py` und `train.py` lernen, `export.py` schreibt die Gewichte, `mk2.py` und `ev4.js` messen mit Karten, die nicht zum Lernen dienten.
+
 Schwellen in `scan.js`: `LIVE` für die automatische Erkennung, `SURE` für „Erkannt“ statt „Unsicher“, `TWIN` für Karten mit gleichem Motiv.
 
 ## Handy und PC abgleichen
