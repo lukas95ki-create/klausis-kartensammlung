@@ -1,0 +1,30 @@
+# Holt jeden Tag die Cardmarket-Preise und legt sie im Zweig „preise“ ab. Die App liest sie von dort.
+# Von Hand starten: Actions → Cardmarket-Preise → Run workflow
+name: Cardmarket-Preise
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: preise
+jobs:
+  preise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preise holen
+        run: mkdir -p ablage && node werkzeug/preise/preise.js ablage/preise.json
+      - name: Im Zweig „preise“ ablegen
+        # Immer nur ein einziger Stand, damit das Projekt nicht jeden Tag wächst
+        run: |
+          cd ablage && git init -q -b preise && git add preise.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Preise vom $(date +%d.%m.%Y)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" preise
+      - name: Automatik wach halten
+        # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung am Projekt ab. Das setzt die Frist zurück
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/preise.yml/enable"

@@ -418,7 +418,7 @@ let live=read('klausi_preise',{}); // einzeln abgefragt, falls eine Karte in der
 const day=d=>new Date(d).toLocaleDateString('de',{day:'numeric',month:'numeric',year:'numeric'});
 function price(c,market){ const m=meta(c.key); return !market&&m.w!=null?m.w:c.p??live[c.key]?.[0]??null; }
 const worth=l=>l.reduce((n,c)=>n+(price(c)||0)*qty(c.key),0);
-const hasMarket=c=>['de','en','ja'].includes(c.set.l)&&!/^(JP-|UNN|TRA|BK.$|HXY|KK|XY[AB]$|cm)/.test(c.set.id);
+const hasMarket=c=>!String(c[7]||'').startsWith('cm')&&['de','en','ja'].includes(c.set.l)&&!/^(JP-|UNN|TRA|BK.$|HXY|KK|XY[AB]$|cm)/.test(c.set.id);
 const asked=new Map();
 function ask1(c){ // Reserve: TCGdex führt dieselben Preise für einzelne Karten
   if(c.p!=null||!hasMarket(c)) return Promise.resolve(price(c,1));
