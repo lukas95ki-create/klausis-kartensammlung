@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101418">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e3350d">
 <meta name="description" content="Pokémon-Karten abhaken: Was habe ich, was fehlt noch?">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sammlung">
@@ -12,59 +12,139 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Klausis Kartensammlung</title>
 <style>
-/* Farben und Formen wie im Kartenbild-Finder */
-:root{color-scheme:dark;--bg:#101418;--panel:#1a2028;--line:#2a3340;--ink:#e8edf2;--muted:#9aa7b6;--tera:#5eead4;--gold:#ffd166}
+@font-face{font-family:Titel;src:url(titel.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#1b1719;--panel:#2a2427;--line:#443a3f;--ink:#fbf4ec;--muted:#b9aca9;--gelb:#ffcb05;--rot:#e3350d;--titel:Titel,"Arial Rounded MT Bold","Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--rot);padding:10px 16px;border-bottom:5px solid #120e10}
 .in{max-width:1240px;margin:0 auto}
-.top{display:flex;align-items:center;gap:12px}
-h1{font-size:20px;margin:0;flex:1}
+.top{display:flex;align-items:center;gap:10px}
+h1{font:400 25px/1.05 var(--titel);margin:0;flex:1;color:#fff}
+h2{font:400 23px/1.15 var(--titel);margin:30px 0 12px;scroll-margin-top:190px}
 .btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}
-.btn.main{background:var(--tera);color:#06231f;border-color:var(--tera);font-weight:700}
-.langs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.langs button,.chips button{flex:none;background:none;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px}
-.langs [aria-pressed=true],.chips [aria-pressed=true]{background:var(--tera);border-color:var(--tera);color:#06231f;font-weight:700}
+header .btn{background:#120e1040;border-color:#ffffff50;color:#fff}
+.btn.main,header .btn.main{background:var(--gelb);color:#231a00;border-color:var(--gelb);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.langs,.jump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.langs{padding:10px 0 2px}
+.langs button,.chips button,.jump button{flex:none;background:none;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px}
+.langs button{border-color:#ffffff50;color:#fff}
+.langs [aria-pressed=true],.chips [aria-pressed=true]{background:var(--gelb);border-color:var(--gelb);color:#231a00;font-weight:700}
 .search{display:block;width:100%;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px}
+header .search{background:#fff;border-color:#fff;color:#1b1719;color-scheme:light}
 main{padding:16px;max-width:1272px;margin:0 auto}
-h2{font-size:18px;margin:26px 0 10px}
-.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
-.set{display:block;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
-.set b{display:block}
-.set small,.muted{color:var(--muted);font-size:14px}
-.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--tera)}
-.bar.full i{background:var(--gold)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.muted{color:var(--muted);font-size:14px}
+.stand{display:flex;align-items:baseline;gap:10px;margin:4px 0 14px}
+.stand b{font:400 44px/1 var(--titel);color:var(--gelb)}
+/* Setkacheln: Ordnerdeckel mit Rücken und Logo */
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px 14px}
+.set{display:flex;flex-direction:column;text-align:left;width:100%;padding:6px 10px 0 0;background:none;border:0;content-visibility:auto;contain-intrinsic-size:auto 230px}
+.cover{position:relative;display:grid;place-items:center;height:140px;padding:14px 16px 14px 34px;border-radius:5px 14px 14px 5px;background:linear-gradient(90deg,#0006 0 17px,#fff3 17px 18px,#0003 18px 22px,#0000 22px),linear-gradient(160deg,#ffffff24,#0000 45%,#0003),var(--c);box-shadow:3px 3px 0 #e9e2d8,4px 4px 0 #a39a90,6px 7px 0 var(--c),9px 11px 14px #0008;transition:transform .18s}
+.set:hover .cover{transform:translateY(-4px) rotate(-.6deg)}
+.cover img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+.fan{display:flex;justify-content:center;height:100%;color:#fff}
+.fan img{height:100%;width:auto;border-radius:4px;margin-left:-16px}
+.fan img:first-child{margin-left:0;transform:rotate(-5deg)}.fan img:nth-child(3){transform:rotate(5deg)}
+.sethead .fan{height:84px}
+.set b{margin-top:18px;line-height:1.25}
+.set small{color:var(--muted);font-size:14px}
+.full .cover::after{content:"Komplett";position:absolute;right:8px;bottom:8px;background:var(--gelb);color:#231a00;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:7px 0 4px}
+.bar i{display:block;height:100%;background:var(--gelb)}
+.sethead{display:flex;align-items:center;gap:18px;max-width:900px;margin:0 auto}
+.sethead .lg{flex:none;width:min(36vw,220px);height:84px;display:grid;place-items:center}
+.sethead img{max-width:100%;max-height:84px;object-fit:contain}
+.sethead .p{flex:1}.sethead p{margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;justify-content:center}
+.chips .sep{width:1px;background:var(--line);margin:4px}
+/* Karten, in Liste und Binder gleich */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
-.card{position:relative}
-.pic{display:block;position:relative;width:100%;aspect-ratio:63/88;border:3px solid transparent;border-radius:12px;padding:0;background:var(--panel);overflow:hidden}
-.pic img{width:100%;height:100%;object-fit:contain;display:block;filter:grayscale(1);opacity:.6}
-.has .pic{border-color:var(--tera)}
-.has .pic img{filter:none;opacity:1}
-.tick{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;background:#101418cc;border:2px solid var(--muted);display:grid;place-items:center;font-weight:800;font-size:18px}
-.has .tick{background:var(--tera);border-color:var(--tera);color:#06231f}
-.tag{position:absolute;left:6px;bottom:6px;background:#101418e6;border-radius:7px;padding:1px 7px;font-size:13px}
-.none{position:absolute;inset:0;display:grid;place-items:center;padding:12px;color:var(--muted);font-size:14px;text-align:center}
-.cap{display:flex;align-items:start;gap:6px;margin-top:5px;font-size:14px;line-height:1.3}
+.pic{display:block;position:relative;width:100%;aspect-ratio:63/88;border:0;border-radius:4.5%/3.3%;padding:0;background:#141012;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;opacity:.3}
+.has .pic img{opacity:1}
+.grid .has .pic{box-shadow:0 0 0 3px var(--gelb)}
+.tick{position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#120e10b0;border:2px solid #ffffff80;display:grid;place-items:center;font-weight:800;font-size:16px}
+.has .tick{background:var(--gelb);border-color:var(--gelb);color:#231a00}
+.tag{position:absolute;left:5px;bottom:5px;background:#120e10e6;border-radius:6px;padding:0 6px;font-size:13px}
+.none{position:absolute;inset:0;display:grid;place-items:center;padding:8px;color:var(--muted);font-size:13px;text-align:center}
+.cap{display:flex;align-items:start;gap:6px;margin-top:5px;font-size:14px;line-height:1.3;cursor:pointer}
 .cap span{flex:1;overflow-wrap:anywhere}
 .cap small{display:block;color:var(--muted);font-size:13px}
 .zoom{background:none;border:0;min-width:44px;min-height:44px;margin:-6px -8px 0 0;color:var(--muted)}
 .qty{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:10px;margin-top:4px}
 .qty button{background:none;border:0;min-width:44px;min-height:44px;font-size:20px}
 #more{display:block;margin:20px auto}
+/* Binder: --cw Fachbreite, --rw Lochrand, --ph Seitenhöhe setzt das Skript */
+.binder{width:fit-content;margin:6px auto 0;padding:12px;border-radius:16px;background:linear-gradient(135deg,#ffffff26,#0000 40%,#0004),var(--c,#a3260b);box-shadow:0 0 0 2px #0005 inset,0 16px 30px #0009;position:relative}
+.stage{position:relative;display:flex;perspective:1900px;touch-action:pan-y;user-select:none;-webkit-user-select:none;height:var(--ph)}
+.page{display:flex;height:100%;flex:none}
+.strip{height:100%;background:#2f2a30;position:relative;flex:none;width:var(--cw);padding:5px 4px;display:flex;flex-direction:column;gap:4px;border-left:1px solid #ffffff14}
+.ring{width:var(--rw);padding:0;background:#3a343b radial-gradient(circle at 50% 12%,#120e10 0 5px,#0000 5.5px),radial-gradient(circle at 50% 50%,#120e10 0 5px,#0000 5.5px),radial-gradient(circle at 50% 88%,#120e10 0 5px,#0000 5.5px);background-color:#3a343b}
+.ring::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 12%,#120e10 0 5px,#0000 5.5px),radial-gradient(circle at 50% 50%,#120e10 0 5px,#0000 5.5px),radial-gradient(circle at 50% 88%,#120e10 0 5px,#0000 5.5px)}
+.pocket{flex:1;background:#1f1a1e;border-radius:5px;padding:4px;box-shadow:inset 0 0 0 1px #ffffff1c}
+.pocket .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff38 0,#ffffff0d 22%,#fff0 23% 62%,#ffffff12 63% 72%,#fff0 73%);pointer-events:none}
+.pocket .cap{margin:3px 0 0;font-size:13px;height:32px;line-height:16px}
+.pocket .cap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pocket .cap small{line-height:16px;overflow:hidden;text-overflow:ellipsis}
+.pocket .zoom,.pocket .qty{display:none}
+.pocket .tick:not(:empty){width:auto;min-width:28px;padding:0 6px}
+.leaf{position:absolute;top:0;left:var(--spine);height:100%;transform-style:preserve-3d;z-index:2}
+.hinge{position:absolute;top:0;left:0;height:100%;width:var(--cw);transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.hinge.r{width:var(--rw)}
+.hinge>.hinge{left:100%}
+.hinge>.strip{position:absolute;inset:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hinge>.b{transform:rotateY(180deg)}
+.sh{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3}
+.turn{display:flex;align-items:center;gap:10px;max-width:560px;margin:14px auto 0}
+.turn .btn{min-width:52px;font-size:22px}
+.turn label{flex:1;text-align:center;font-size:14px}
+.turn input{display:block;width:100%;height:28px;accent-color:var(--gelb)}
+.leer{text-align:center;max-width:44ch;margin:40px auto}
+/* Untere Leiste mit Scan-Knopf */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#120e10;border-top:1px solid var(--line);padding:0 16px env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:1fr 84px 1fr;max-width:460px;margin:0 auto;align-items:center;height:62px}
+nav button{background:none;border:0;min-height:56px;font-weight:600;color:var(--muted)}
+nav [aria-current=page]{color:var(--gelb)}
+#scanBtn{width:80px;height:80px;margin:-30px auto 0;border-radius:50%;border:5px solid #120e10;background:linear-gradient(var(--rot) 0 45%,#120e10 45% 55%,#fff 55%);display:grid;place-items:center;padding:0;box-shadow:0 4px 14px #000a}
+#scanBtn svg{width:36px;height:36px;padding:7px;border-radius:50%;background:#fff;border:4px solid #120e10;box-sizing:content-box;margin:-2px;color:#120e10}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(560px,94vw);max-height:92dvh;overflow:auto}
-dialog::backdrop{background:#000b}
+dialog::backdrop{background:#000c}
 dialog h2{margin-top:0}
 dialog .btn{margin:4px 4px 4px 0}
-#big{display:block;margin:0 auto 12px;max-width:100%;max-height:66dvh;border-radius:14px}
+#big{display:block;margin:0 auto 12px;max-width:100%;max-height:60dvh;border-radius:14px}
 textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px;padding:10px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#101418;border-radius:12px;padding:10px 16px;z-index:9;max-width:92vw}
-@media(max-width:480px){main{padding:12px}h1{font-size:17px;line-height:1.2}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.cap{font-size:13px}.zoom{display:none}.tick{width:30px;height:30px}}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#1b1719;border-radius:12px;padding:10px 16px;z-index:9;max-width:92vw}
+/* Scanner */
+#scan{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:#000;overflow:hidden}
+#cam,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#still{object-fit:contain}
+#guide{position:absolute;left:50%;top:45%;width:min(74vw,44dvh);aspect-ratio:63/88;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 200vmax #0009;border:3px solid #fff}
+#guide.hit{border-color:var(--gelb)}
+#guide.busy::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--gelb);animation:lauf 1.6s ease-in-out infinite alternate}
+@keyframes lauf{from{top:2%}to{top:97%}}
+.stop{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 0;display:flex;justify-content:space-between;gap:10px}
+.stop select,.stop .btn{margin:0;background:#120e10d0;border:1px solid #ffffff50;border-radius:12px;min-height:44px;padding:0 12px}
+#hint{position:absolute;left:16px;right:16px;bottom:calc(130px + env(safe-area-inset-bottom,0px));text-align:center;margin:0;text-shadow:0 1px 4px #000}
+.sbot{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;justify-items:center}
+.sbot .btn{margin:0;background:#120e10d0}
+#shoot{width:80px;height:80px;border-radius:50%;background:#fff;border:6px solid #120e10;box-shadow:0 0 0 4px #fff}
+#shoot:disabled{opacity:.4}
+#res{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;background:var(--panel);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px #000a}
+#res>div{max-width:640px;margin:0 auto}
+.hitrow{display:flex;gap:16px}
+.hitrow>img,.hitrow>.none{position:static;flex:none;width:min(38vw,170px);aspect-ratio:63/88;object-fit:cover;border-radius:8px;background:#141012}
+.hitrow h2{margin:0 0 4px}.hitrow p{margin:0 0 6px}
+.alts{display:flex;align-items:start;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+.alts button{flex:none;width:92px;background:none;border:0;padding:0;font-size:13px;line-height:1.25;text-align:left;color:var(--muted)}
+.alts img,.alts .none{position:static;display:grid;width:92px;height:128px;object-fit:cover;border-radius:6px;background:#141012;margin-bottom:4px}
+.alts [aria-pressed=true] img{box-shadow:0 0 0 3px var(--gelb)}
+.alts [aria-pressed=true]{color:var(--ink)}
+@media(max-width:480px){main{padding:12px}h1{font-size:21px}.sets{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:112px;padding:10px 10px 10px 28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.cap{font-size:13px}.grid .zoom{display:none}.binder{padding:7px}.inset .langs,.inset .search{display:none}.chips{gap:6px;margin:8px 0}.chips button{padding:0 11px;font-size:14px}.chips .sep{display:none}.sethead .fan{height:64px}.sethead .lg{height:64px}.sethead img{max-height:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -80,9 +160,26 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
 </div></header>
 <main id="main"><p class="muted">Karten werden geladen …</p></main>
 
+<nav aria-label="Bereiche"><div>
+  <button id="navSets">Alle Sets</button>
+  <button id="scanBtn" aria-label="Karte scannen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+  <button id="navMine">Mein Binder</button>
+</div></nav>
+
+<dialog id="scan" aria-label="Karte scannen">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="still" hidden></canvas>
+  <div id="guide"></div>
+  <div class="stop"><select id="scanLang" aria-label="Sprache der Karte"></select><button class="btn" id="scanClose">Schließen</button></div>
+  <p id="hint" role="status"></p>
+  <div class="sbot"><button class="btn" id="pick">Foto wählen</button><button id="shoot" aria-label="Jetzt erkennen"></button><button class="btn" id="torch" hidden>Licht</button></div>
+  <input type="file" id="photo" accept="image/*" hidden>
+  <div id="res" hidden><div id="resIn"></div></div>
+</dialog>
 <dialog id="dlgCard">
   <img id="big" alt="">
   <h2 id="bigName"></h2><p class="muted" id="bigInfo"></p>
+  <div class="qty" id="bigQty"><button data-d="-1" aria-label="Eine weniger">−</button><span></span><button data-d="1" aria-label="Eine mehr">+</button></div>
   <button class="btn" id="prev">‹ Zurück</button><button class="btn main" id="bigTick"></button><button class="btn" id="next">Weiter ›</button><button class="btn" id="closeCard">Schließen</button>
 </dialog>
 <dialog id="dlgMove">
@@ -102,6 +199,7 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
 </dialog>
 <div id="toast" role="status" hidden></div>
 
+<script src="katalog/logos.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -147,8 +245,8 @@ function merge(o){
 addEventListener('storage',e=>{ if(e.key===KEY){ try{ own=JSON.parse(e.newValue)||{}; }catch(x){} render(); } });
 
 /* ---------- Katalog laden, je Sprache eine Datei ---------- */
-let lang='de', setId='', filter='all', shown=0, list=[], cur=-1;
-try{ const l=localStorage.getItem('klausi_sprache'); if(LANGS.some(x=>x[0]===l)) lang=l; }catch(e){}
+let lang='de', setId='', mine=false, view='binder', filter='all', shown=0, list=[], cur=-1;
+try{ const l=localStorage.getItem('klausi_sprache'); if(LANGS.some(x=>x[0]===l)) lang=l; if(localStorage.getItem('klausi_ansicht')==='liste') view='liste'; }catch(e){}
 const loading={};
 function load(l){
   return loading[l]??=new Promise((ok,no)=>{
@@ -175,32 +273,162 @@ async function render(){
   catch(e){ if(want===lang) $('main').innerHTML='<p>Der Kartenkatalog konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</p>'; return; }
   if(want!==lang) return;
   const q=norm($('q').value), s=sets().find(x=>x.id===setId);
-  $('back').hidden=!s&&!q;
-  $('title').textContent=s&&!q?s.n:q?'Suche':'Klausis Kartensammlung';
+  document.body.classList.toggle('inset',!!s&&!q); $('back').hidden=!s&&!q;
+  $('title').textContent=s&&!q?s.n:q?'Suche':mine?'Mein Binder':'Klausis Kartensammlung';
+  $('navSets').ariaCurrent=mine?null:'page'; $('navMine').ariaCurrent=mine?'page':null;
   if(q) return search(q);
+  if(mine) return showMine();
   if(s) return showSet(s);
   home();
 }
+/* ---------- Set-Logos: mehrere Quellen der Reihe nach, sonst Schriftzug ---------- */
+const COLOR={'Mega-Entwicklung':'#0f6f78','Karmesin & Purpur':'#8d1f3f','Gem Packs':'#5b3a8c','Collect 151':'#b3261e','Schwert & Schild':'#1f5fa8','Sonne & Mond':'#c4560f','XY':'#27509b','Klassik (1996–2002)':'#a9780a','Promos & Boxen':'#4b4a52'};
+const logoUrl=l=>l[0]==='t'?`https://assets.tcgdex.net/${l.slice(1)}/logo.webp`:l[0]==='i'?`https://images.pokemontcg.io/${l.slice(1)}/logo.png`:l;
+// Kein Original-Logo zu finden: drei echte Karten aus dem Set zeigen, nichts nachbauen
+const wm=s=>`<span class="fan">${s.c.filter(c=>c[2]).slice(0,3).map(c=>`<img loading="lazy" decoding="async" data-logo="" alt="" src="${esc(url(c[2]))}">`).join('')||esc(s.n)}</span>`;
+function logo(s){
+  const l=window.LOGOS?.[lang]?.[s.id];
+  return l?`<img loading="lazy" decoding="async" data-logo="${esc(s.id)}" alt="${esc(s.n)}" src="${esc(logoUrl(l))}">`:wm(s);
+}
+function nextLogo(img){ if(!img.dataset.logo) return img.remove(); const s=sets().find(x=>x.id===img.dataset.logo); img.outerHTML=s?wm(s):''; }
 function setTile(s){
-  const h=count(s);
-  return `<button class="set" data-s="${esc(s.id)}"><b>${esc(s.n)}</b><small>${esc([s.id,s.d.slice(0,4),s.o].filter(Boolean).join(' · '))}</small>${bar(h,s.c.length)}<small>${h} von ${s.c.length}${h===s.c.length?', komplett':`, ${s.c.length-h} fehlen`}</small></button>`;
+  const h=count(s), all=h===s.c.length;
+  return `<button class="set${all?' full':''}" data-s="${esc(s.id)}" style="--c:${COLOR[s.s]||'#4b4a52'}"><span class="cover">${logo(s)}</span><b>${esc(s.n)}</b><small>${esc([s.id,s.d.slice(0,4)].join(' · '))}</small>${bar(h,s.c.length)}<small>${h} von ${s.c.length}</small></button>`;
 }
 function home(){
-  const all=sets(), have=all.reduce((n,s)=>n+count(s),0), begun=all.filter(s=>count(s));
-  $('main').innerHTML=`<p><b>${have.toLocaleString('de')}</b> von ${all.reduce((n,s)=>n+s.c.length,0).toLocaleString('de')} Karten abgehakt (${LANGS.find(l=>l[0]===lang)[1]})</p>`+
+  bd=null;
+  const all=sets(), have=all.reduce((n,s)=>n+count(s),0), begun=all.filter(s=>count(s)), eras=ERAS.map(e=>[e,all.filter(s=>s.s===e)]).filter(x=>x[1].length);
+  $('main').innerHTML=`<p class="stand"><b>${have.toLocaleString('de')}</b><span>von ${all.reduce((n,s)=>n+s.c.length,0).toLocaleString('de')} Karten abgehakt (${LANGS.find(l=>l[0]===lang)[1]})</span></p>`+
+    `<div class="jump">${eras.map(([e],i)=>`<button data-j="era${i}">${esc(e)}</button>`).join('')}</div>`+
     (begun.length?`<h2>Angefangene Sets</h2><div class="sets">${begun.map(setTile).join('')}</div>`:'')+
-    ERAS.map(e=>{ const x=all.filter(s=>s.s===e); return x.length?`<h2>${esc(e)}</h2><div class="sets">${x.map(setTile).join('')}</div>`:''; }).join('');
+    eras.map(([e,x],i)=>`<h2 id="era${i}">${esc(e)}</h2><div class="sets">${x.map(setTile).join('')}</div>`).join('');
 }
+const chips=a=>a.map(([k,n])=>`<button data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('');
+const views=()=>[['binder','Binder'],['liste','Liste']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${view===k}">${n}</button>`).join('');
 function showSet(s){
-  $('main').innerHTML=`<div id="prog"></div><div class="chips">${[['all','Alle'],['miss','Fehlen noch'],['have','Habe ich']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div><div class="grid" id="grid"></div><button class="btn" id="more" hidden>Mehr anzeigen</button>`;
+  const l=s.c.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have'));
+  $('main').innerHTML=`<div class="sethead"><div class="lg">${logo(s)}</div><div class="p" id="prog"></div></div><div class="chips">${chips([['all','Alle'],['miss','Fehlen'],['have','Habe ich']])}<span class="sep"></span>${views()}</div><div id="body"></div>`;
   progress(s);
-  start(s.c.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have')),filter==='miss'?'Hier fehlt keine Karte mehr.':'Noch keine Karte abgehakt.');
+  body(l,filter==='miss'?'Hier fehlt keine Karte mehr.':'Noch keine Karte abgehakt.',COLOR[s.s]);
+}
+function showMine(){
+  const l=sets().flatMap(s=>s.c.filter(c=>qty(c.key)>0)), n=l.reduce((a,c)=>a+qty(c.key),0);
+  $('main').innerHTML=`<p class="stand" style="justify-content:center"><b>${l.length.toLocaleString('de')}</b><span>${l.length===1?'Karte':'verschiedene Karten'}, ${n.toLocaleString('de')} insgesamt (${LANGS.find(x=>x[0]===lang)[1]})</span></p><div class="chips">${views()}</div><div id="body"></div>`;
+  body(l,'In dieser Sprache ist noch keine Karte abgehakt. Scann eine mit dem Knopf unten oder hake sie im Set ab.');
+}
+function body(l,empty,color){
+  if(!l.length){ list=l; bd=null; $('body').innerHTML=`<p class="leer">${empty}</p>`; return; }
+  if(view==='binder') return openBinder(l,color);
+  $('body').innerHTML='<div class="grid" id="grid"></div><button class="btn" id="more" hidden>Mehr anzeigen</button>';
+  start(l,empty);
 }
 function progress(s){
   const p=$('prog'); if(!p||!s) return;
   const h=count(s);
-  p.innerHTML=`<p><b>${h}</b> von ${s.c.length} Karten, ${s.c.length-h} fehlen <span class="muted">· ${esc([s.id,s.o].filter(Boolean).join(' · '))}</span></p>${bar(h,s.c.length)}`;
+  p.innerHTML=`<p><b>${h}</b> von ${s.c.length} Karten, ${s.c.length-h} fehlen</p>${bar(h,s.c.length)}<p class="muted">${esc([s.id,s.o].filter(Boolean).join(' · '))}</p>`;
 }
+
+/* ---------- Binder: 9 Fächer je Seite, am PC Doppelseite ----------
+   Beim Umblättern liegt ein eigenes Blatt über den Seiten. Es besteht aus Lochrand und drei
+   Spalten, die gelenkig aneinanderhängen, damit sich das Blatt biegt. */
+let bd=null, swallow=false; const pages={};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function openBinder(l,color){
+  list=l; bd={n:Math.ceil(l.length/9),p:0,two:false};
+  $('body').innerHTML=`<div class="binder" style="--c:${color||'#a3260b'}"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Binderseiten, mit Pfeiltasten blättern"><div id="pl"></div><div id="pr"></div></div></div>
+    <div class="turn"><button class="btn" data-t="-1" id="tp" aria-label="Zurückblättern">‹</button><label for="seek"><span id="pinfo"></span><input type="range" id="seek" min="0"></label><button class="btn" data-t="1" id="tn" aria-label="Weiterblättern">›</button></div>`;
+  $('seek').onchange=e=>jump(+e.target.value);
+  $('seek').oninput=e=>info(+e.target.value);
+  drag($('stage'));
+  bd.p=Math.min(pages[setId]||0,bd.n-1);
+  size(); place();
+}
+function size(){
+  const W=$('main').clientWidth-(innerWidth>480?60:38), two=W>=820&&bd.n>1, rw=two?26:20, st=$('stage').style;
+  const byH=((innerHeight-330)/3-54)*63/88+18;
+  const cw=Math.floor(Math.min((W/(two?2:1)-rw)/3,Math.max(two?132:112,byH),230));
+  bd.two=two; bd.w=cw*3+rw; if(two) bd.p-=bd.p%2;
+  st.setProperty('--cw',cw+'px'); st.setProperty('--rw',rw+'px');
+  st.setProperty('--ph',Math.ceil(3*((cw-17)*88/63+43)+22)+'px');
+  st.setProperty('--spine',two?bd.w+'px':'0px');
+  $('pl').hidden=!two;
+}
+const strip=(p,c,cls='')=>`<div class="strip ${cls}">${[0,1,2].map(r=>{ const i=p*9+r*3+c; return `<div class="pocket">${p>=0&&list[i]?cardHtml(list[i],i):''}</div>`; }).join('')}</div>`;
+const ring=(cls='')=>`<div class="strip ring ${cls}"></div>`;
+const pageHtml=(p,left)=>`<div class="page">${left?'':ring()}${[0,1,2].map(c=>strip(p,c)).join('')}${left?ring():''}</div>`;
+const step=()=>bd.two?2:1;
+const last=()=>bd.two?bd.n-1-(bd.n-1)%2:bd.n-1;
+function info(p){
+  const e=Math.min(p+step(),bd.n);
+  $('pinfo').textContent=(bd.two&&e>p+1?`Seiten ${p+1} und ${e}`:`Seite ${p+1}`)+` von ${bd.n}`;
+}
+function place(){
+  const {p,two}=bd;
+  if(two) $('pl').innerHTML=pageHtml(p,true);
+  $('pr').innerHTML=pageHtml(two?p+1:p,false);
+  pages[setId]=p; $('seek').max=last(); $('seek').step=step(); $('seek').value=p; $('seek').hidden=!last();
+  $('tp').disabled=p<=0; $('tn').disabled=p>=last(); info(p);
+  // Nachbarseiten vorladen, damit beim Blättern nichts nachlädt
+  for(const c of [...list.slice((p+step())*9,(p+2*step())*9),...list.slice(Math.max(0,(p-step())*9),p*9)]) if(c[2]) new Image().src=url(c[2]);
+}
+function jump(p){ if(!bd||bd.leaf) return; p=Math.max(0,Math.min(last(),p)); if(p===bd.p) return info(p); lift(p>bd.p?1:-1,p); glide(1); }
+function turn(d){ jump(bd.p+d*step()); }
+// Blatt anheben: d=1 nach links blättern, d=-1 zurück
+function lift(d,to){
+  const {p,two}=bd, f=d>0?(two?p+1:p):(two?to+1:to), b=two?(d>0?to:p):-1;
+  const hinge=c=>c>2?'':`<div class="hinge">${strip(f,c)}${strip(b,2-c,'b')}${hinge(c+1)}</div>`;
+  $('stage').insertAdjacentHTML('beforeend',`<div class="leaf"><div class="hinge r">${ring()}${ring('b')}${hinge(0)}</div></div>`);
+  bd.leaf=$('stage').lastElementChild; bd.h=[...bd.leaf.querySelectorAll('.hinge')]; bd.d=d; bd.to=to; bd.x=0;
+  bd.leaf.querySelectorAll('.strip').forEach(s=>s.insertAdjacentHTML('beforeend','<i class="sh"></i>'));
+  bd.sh=[...bd.leaf.querySelectorAll('.sh')];
+  bd.leaf.querySelectorAll('img').forEach(i=>{ i.loading='eager'; i.decoding='sync'; i.draggable=false; });
+  bend(0);
+  if(d>0) $('pr').innerHTML=pageHtml(two?to+1:to,false); else if(two) $('pl').innerHTML=pageHtml(to,true);
+}
+function bend(x){
+  bd.x=x; const t=bd.d>0?x:1-x, k=Math.sin(t*Math.PI)*15;
+  bd.h.forEach((h,i)=>h.style.transform=`rotateY(${i?-k:-180*t+1.5*k}deg)`);
+  const s=Math.sin(t*Math.PI)*.42; bd.sh.forEach(e=>e.style.opacity=s);
+}
+function glide(to){
+  const b=bd, from=b.x, t0=performance.now(), ms=calm.matches?0:200+520*Math.abs(to-from); b.auto=true;
+  const run=t=>{
+    if(bd!==b) return;
+    const u=ms?Math.min(1,Math.max(0,(t-t0)/ms)):1, e=u<.5?2*u*u:1-2*(1-u)*(1-u);
+    bend(from+(to-from)*e);
+    if(u<1) return requestAnimationFrame(run);
+    if(to) b.p=b.to;
+    place();
+    // Blatt erst wegnehmen, wenn die Seite darunter gezeichnet ist
+    const im=[...$('stage').querySelectorAll('#pl img,#pr img')].map(i=>{ i.loading='eager'; return i.decode().catch(()=>{}); });
+    Promise.race([Promise.all(im),new Promise(r=>setTimeout(r,250))]).then(()=>{ b.leaf.remove(); b.leaf=null; b.auto=false; });
+  };
+  requestAnimationFrame(run);
+}
+function drag(st){
+  let g=null;
+  st.onpointerdown=e=>{ swallow=false; if(e.button||bd.leaf) return; g={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId}; };
+  st.onpointermove=e=>{
+    if(!g||e.pointerId!==g.id) return;
+    const dx=e.clientX-g.x;
+    if(!g.on){
+      if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(e.clientY-g.y)) return;
+      const d=dx<0?1:-1, to=bd.p+d*step();
+      if(to<0||to>last()){ g=null; return; }
+      g.on=true; g.d=d; st.setPointerCapture(g.id); lift(d,to);
+    }
+    g.v=(e.clientX-(g.lx??g.x))/Math.max(1,e.timeStamp-(g.lt??g.t)); g.lx=e.clientX; g.lt=e.timeStamp;
+    bend(Math.max(0,Math.min(1,-dx*g.d/(bd.w*(bd.two?1.7:1.05)))));
+  };
+  st.onpointerup=st.onpointercancel=e=>{
+    if(!g) return; const s=g; g=null; if(!s.on) return;
+    swallow=e.type==='pointerup'; setTimeout(()=>swallow=false,60);
+    glide(e.type==='pointerup'&&(bd.x>.35||-(s.v||0)*s.d>.35)?1:0);
+  };
+  st.ondragstart=e=>e.preventDefault();
+}
+addEventListener('keydown',e=>{ if(!bd||e.target.matches('input,textarea,select')||document.querySelector('dialog[open]')) return; if(e.key==='ArrowLeft') turn(-1); if(e.key==='ArrowRight') turn(1); });
+let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(bd&&!bd.leaf){ size(); place(); } },150); });
 function search(q){
   const m=q.match(/^([a-z]*\d+[a-z]?)\s*\/\s*([a-z]*\d+)$/), strip=x=>String(x).toLowerCase().replace(/^([a-z]*)0+(?=\d)/,'$1');
   const hitSets=m?[]:sets().filter(s=>norm(s.n).includes(q)||norm(s.o).includes(q)||s.id.toLowerCase()===q);
@@ -211,11 +439,12 @@ function search(q){
       if(own?strip(own[1])===strip(m[1])&&strip(own[2])===strip(m[2]):strip(c[0])===strip(m[1])&&String(s.t)===strip(m[2])) res.push(c);
     }else if(norm(c[1]).includes(q)||(c[3]&&norm(c[3]).includes(q))||strip(c[0])===strip(q)) res.push(c);
   }
+  bd=null;
   $('main').innerHTML=(hitSets.length?`<h2>Sets</h2><div class="sets">${hitSets.map(setTile).join('')}</div>`:'')+`<h2>${res.length.toLocaleString('de')} ${res.length===1?'Karte':'Karten'} gefunden</h2><div class="grid" id="grid"></div><button class="btn" id="more" hidden>Mehr anzeigen</button>`;
   start(res,'Keine Karte gefunden. Prüfe oben die Sprache oder such nach der Nummer, zum Beispiel 4/102.');
 }
 function start(l,empty){
-  list=l; shown=0; $('grid').innerHTML='';
+  list=l; shown=0; bd=null; $('grid').innerHTML='';
   if(!l.length){ $('grid').outerHTML=`<p class="muted">${empty}</p>`; return; }
   more();
 }
@@ -227,10 +456,10 @@ function more(){
 const nr=c=>String(c[0]).startsWith('#')?'Bild '+c[0].slice(1):'Nr. '+c[0];
 const label=c=>c[1]||nr(c);
 function cardHtml(c,i){
-  const n=qty(c.key), found=!setId||$('q').value;
+  const n=qty(c.key), found=mine||!setId||$('q').value;
   return `<div class="card${n?' has':''}" data-i="${i}"><button class="pic" aria-pressed="${n>0}" aria-label="${esc(label(c)+', '+nr(c)+(c[5]?', '+c[5]:''))} abhaken">`+
     (c[2]?`<img loading="lazy" decoding="async" alt="" src="${esc(url(c[2]))}">`:`<span class="none">Kein Bild verfügbar</span>`)+
-    `<span class="tick">${n?'✓':''}</span>${c[4]?`<span class="tag">Bild ${LNAME[c[4]]}</span>`:''}</button>`+
+    `<span class="tick">${n>1&&bd?n+'×':n?'✓':''}</span>${c[4]?`<span class="tag">Bild ${LNAME[c[4]]}</span>`:''}</button>`+
     `<div class="cap"><span>${esc(label(c))}<small>${esc([c[1]?nr(c):'',c[5],found?c.set.n:''].filter(Boolean).join(' · '))}</small></span><button class="zoom" aria-label="Groß ansehen">Groß</button></div>${qtyHtml(n)}</div>`;
 }
 const qtyHtml=n=>n?`<div class="qty"><button data-d="-1" aria-label="Eine weniger">−</button><span>${n}×</span><button data-d="1" aria-label="Eine mehr">+</button></div>`:'';
@@ -239,15 +468,16 @@ function update(i){
   if(el){
     el.classList.toggle('has',n>0);
     el.querySelector('.pic').setAttribute('aria-pressed',n>0);
-    el.querySelector('.tick').textContent=n?'✓':'';
+    el.querySelector('.tick').textContent=n>1&&bd?n+'×':n?'✓':'';
     el.querySelector('.qty')?.remove(); el.insertAdjacentHTML('beforeend',qtyHtml(n));
   }
-  if(!$('q').value) progress(sets().find(s=>s.id===setId));
+  if(!$('q').value&&!mine) progress(sets().find(s=>s.id===setId));
 }
 // Bild fehlt beim Anbieter: erst das Zweitbild versuchen, dann Platzhalter
 document.addEventListener('error',e=>{
   const img=e.target; if(img.tagName!=='IMG'||img.id==='big') return;
-  const c=list[img.closest('.card')?.dataset.i]; if(!c) return;
+  if(img.dataset.logo!==undefined) return nextLogo(img);
+  const c=list[img.closest('.card')?.dataset.i]; if(!c){ if(img.closest('#res')) img.outerHTML='<span class="none">Kein Bild verfügbar</span>'; return; }
   if(c[6]&&!img.dataset.alt){
     img.dataset.alt=1; img.src=url(c[6]);
     img.parentNode.insertAdjacentHTML('beforeend','<span class="tag">Bild '+(lang==='de'?'englisch':'japanisch')+'</span>');
@@ -264,6 +494,7 @@ function openCard(i){
   $('bigName').textContent=label(c);
   $('bigInfo').textContent=[c[3],nr(c),c[5],c.set.n].filter(Boolean).join(' · ');
   $('bigTick').textContent=qty(c.key)?'✓ Habe ich':'Abhaken';
+  $('bigQty').hidden=!qty(c.key); $('bigQty').children[1].textContent=qty(c.key)+'×';
   $('prev').disabled=!i; $('next').disabled=i>=list.length-1;
   if(!$('dlgCard').open) $('dlgCard').showModal();
 }
@@ -292,15 +523,20 @@ async function readCode(code){
 let tt; function toast(t){ const e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(tt); tt=setTimeout(()=>e.hidden=true,4500); }
 
 /* ---------- Bedienung ---------- */
-function go(id){ setId=id; filter='all'; $('q').value=''; if(id) history.pushState({s:id},''); render(); scrollTo(0,0); }
-addEventListener('popstate',e=>{ setId=e.state?.s||''; $('q').value=''; render(); });
-$('langs').onclick=e=>{ const l=e.target.dataset.l; if(!l) return; lang=l; setId=''; try{ localStorage.setItem('klausi_sprache',l); }catch(x){} $('main').innerHTML='<p class="muted">Karten werden geladen …</p>'; render(); };
-$('back').onclick=()=>{ if($('q').value){ $('q').value=''; render(); }else{ setId=''; history.replaceState(null,''); render(); } scrollTo(0,0); };
+function go(id){ setId=id; mine=id==='*'; filter='all'; $('q').value=''; history.pushState({s:id},''); render(); scrollTo(0,0); }
+addEventListener('popstate',e=>{ setId=e.state?.s||''; mine=setId==='*'; $('q').value=''; render(); });
+$('langs').onclick=e=>{ const l=e.target.dataset.l; if(!l) return; lang=l; if(!mine) setId=''; try{ localStorage.setItem('klausi_sprache',l); }catch(x){} $('main').innerHTML='<p class="muted">Karten werden geladen …</p>'; render(); };
+$('back').onclick=()=>{ if($('q').value){ $('q').value=''; render(); }else{ setId=''; mine=false; history.replaceState(null,''); render(); } scrollTo(0,0); };
 let ti; $('q').oninput=()=>{ clearTimeout(ti); ti=setTimeout(()=>{ scrollTo(0,0); render(); },250); };
 $('main').onclick=e=>{
+  if(swallow){ swallow=false; return; }
+  const j=e.target.closest('[data-j]'), v=e.target.closest('[data-v]'), t=e.target.closest('[data-t]');
+  if(j) return document.getElementById(j.dataset.j).scrollIntoView({behavior:'smooth'});
+  if(v){ view=v.dataset.v; try{ localStorage.setItem('klausi_ansicht',view); }catch(x){} return render(); }
+  if(t) return turn(+t.dataset.t);
   const s=e.target.closest('[data-s]'), f=e.target.closest('[data-f]'), card=e.target.closest('.card');
   if(s) return go(s.dataset.s);
-  if(f){ filter=f.dataset.f; return render(); }
+  if(f){ filter=f.dataset.f; pages[setId]=0; return render(); }
   if(e.target.id==='more') return more();
   if(!card) return;
   const i=+card.dataset.i, d=e.target.closest('[data-d]');
@@ -311,6 +547,7 @@ $('main').onclick=e=>{
 $('bigTick').onclick=()=>{ toggle(cur); openCard(cur); };
 $('prev').onclick=()=>openCard(cur-1);
 $('next').onclick=()=>openCard(cur+1);
+$('bigQty').onclick=e=>{ const d=e.target.dataset.d; if(!d) return; const k=list[cur].key; setQty(k,qty(k)+ +d); update(cur); openCard(cur); };
 $('closeCard').onclick=()=>$('dlgCard').close();
 $('dlgCard').onkeydown=e=>{ if(e.key==='ArrowLeft'&&cur>0) openCard(cur-1); if(e.key==='ArrowRight') openCard(cur+1); };
 $('transfer').onclick=async()=>{ $('dlgMove').showModal(); $('linkText').value=location.href.split('#')[0]+'#s='+await pack(); };
@@ -321,6 +558,17 @@ $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{ try{ const n=merge(JSON.parse(await e.target.files[0].text())); $('dlgMove').close(); toast(`${n} Karten eingelesen.`); render(); }catch(x){ toast('Diese Datei ist keine Sicherung der Sammlung.'); } e.target.value=''; };
 $('readLink').onclick=()=>{ const t=$('pasteLink').value.split('#s=')[1]; if(!t) return toast('Das ist kein Übertragungslink.'); $('pasteLink').value=''; $('dlgMove').close(); readCode(t); };
 // Installation: Chrome und Edge bieten sie über dieses Ereignis an
+$('navSets').onclick=()=>go('');
+$('navMine').onclick=()=>go('*');
+// Scanner erst beim Öffnen laden
+$('scanBtn').onclick=async()=>{
+  try{ window.Scanner||await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='scan.js'; s.onload=ok; s.onerror=no; document.head.append(s); }); }
+  catch(e){ return toast('Der Scanner konnte nicht geladen werden. Prüfe die Internetverbindung.'); }
+  Scanner.open({$,LANGS,esc,url,label,nr,qty,load,getLang:()=>lang,
+    setLang:l=>{ lang=l; if(!mine) setId=''; try{ localStorage.setItem('klausi_sprache',l); }catch(e){} },
+    add:(k,n)=>setQty(k,n), closed:render,
+    search:t=>{ $('q').value=t; render(); $('q').focus(); }});
+};
 let ask; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); ask=e; $('install').hidden=false; });
 $('install').onclick=()=>{ $('install').hidden=true; ask?.prompt(); };
 addEventListener('appinstalled',()=>$('install').hidden=true);
