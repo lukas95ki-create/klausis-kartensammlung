@@ -345,7 +345,7 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
 {
 const $=id=>document.getElementById(id);
 const LANGS=[['de','Deutsch'],['en','Englisch'],['ja','Japanisch'],['ko','Koreanisch'],['zh','Chinesisch'],['tw','Chinesisch (Taiwan)']];
-const LNAME={en:'englisch',de:'deutsch',ja:'japanisch'};
+const LNAME={en:'Bild englisch',de:'Bild deutsch',ja:'Bild japanisch',ko:'Bild koreanisch',bsp:'Beispielbild'};
 const ERAS=['Mega-Entwicklung','Karmesin & Purpur','Gem Packs','Collect 151','Schwert & Schild','Sonne & Mond','XY','Schwarz & Weiß','HeartGold & SoulSilver','Platin','Diamant & Perl','EX-Reihe','E-Karten (2001–2003)','Klassik (1996–2002)','Promos & Boxen'];
 const KURZ={de:'Deutsch',en:'Englisch',ja:'Japanisch',ko:'Koreanisch',zh:'Chinesisch',tw:'Taiwan'};
 const lname=l=>l==='all'?'alle Sprachen':LANGS.find(x=>x[0]===l)[1];
@@ -868,7 +868,7 @@ function cardHtml(c,i,later){
   const n=qty(c.key), found=mine||!setId||'~!'.includes(setId[0]);
   return `<div class="card${n?' has':''}" data-i="${i}"><button class="pic" aria-label="${esc(label(c)+', '+nr(c)+(c[5]?', '+c[5]:''))} groß ansehen">`+
     (c[2]?`<img loading="lazy" decoding="async" alt="" ${later?'data-':''}src="${esc(url(c[2]))}">`:`<span class="none">Kein Bild verfügbar</span>`)+
-    `${c[4]?`<span class="tag">Bild ${LNAME[c[4]]}</span>`:''}</button><button class="tick" aria-pressed="${n>0}" aria-label="${esc(label(c)+', '+nr(c))} abhaken">${n>1?n+'×':n?'✓':''}</button>`+
+    `${c[4]?`<span class="tag">${LNAME[c[4]]}</span>`:''}</button><button class="tick" aria-pressed="${n>0}" aria-label="${esc(label(c)+', '+nr(c))} abhaken">${n>1?n+'×':n?'✓':''}</button>`+
     `<div class="cap"><span>${esc(label(c))}<small>${esc([c[1]?nr(c):'',sort==='wert'&&price(c)!=null?euro(price(c)):'',L()==='all'?KURZ[c.set.l]:'',c.r,c[5],found?c.set.n:''].filter(Boolean).join(' · '))}</small></span></div></div>`;
 }
 function update(i){
@@ -979,7 +979,7 @@ function closeCard(byBack){
 function fillCard(){
   const c=list[cur], n=qty(c.key);
   $('bigName').textContent=label(c);
-  $('bigInfo').textContent=[c.set.n,nr(c),rname(c.r),c[5],KURZ[c.set.l]].filter(Boolean).join(' · ');
+  $('bigInfo').textContent=[c.set.n,nr(c),rname(c.r),c[5],KURZ[c.set.l],c[4]&&LNAME[c[4]]].filter(Boolean).join(' · ');
   $('bigTick').textContent=n?'✓ Habe ich':'Habe ich'; $('bigTick').classList.toggle('ja',n>0);
   $('prev').disabled=!cur; $('next').disabled=cur>=list.length-1;
   $('vbg').innerHTML=c[2]?`<img alt="" src="${esc(url(c[2]))}">`:'';
