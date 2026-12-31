@@ -10,7 +10,7 @@ const dev=async(o,name)=>{const c=await b.newContext({viewport:{width:390,height
  await c.route(/script\.google\.com/,r=>{const body=r.request().postData();sent.push([name,Object.keys(JSON.parse(body).changes).length]);r.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:ctx.doPost({postData:{contents:body}}).t})});
  await c.addInitScript(o=>{if(!localStorage.klausi_sammlung_v1)localStorage.klausi_sammlung_v1=JSON.stringify(o)},o);const p=await c.newPage();p.on('pageerror',e=>ok('kein Skriptfehler '+e.message,false));await p.goto('http://127.0.0.1:8127/');await p.waitForSelector('.set');return p};
 const own=p=>p.evaluate(()=>JSON.parse(localStorage.klausi_sammlung_v1)),W=(p,ms)=>p.waitForTimeout(ms);
-const H=await dev({'de|sv08|001':[1,100],'de|sv08|002':[1,100],'de|sv08|005':[2,300]},'handy'),L=await dev({'de|sv08|003':[1,100],'de|sv08|005':[1,200],'de|sv08|002':[0,400]},'laptop');
+const H=await dev({'de|sv08|001':[1,100,{h:'z',d:'2026-12-01',w:250}],'de|sv08|002':[1,100],'de|sv08|005':[2,300]},'handy'),L=await dev({'de|sv08|003':[1,100],'de|sv08|005':[1,200],'de|sv08|002':[0,400]},'laptop');
 await H.evaluate(l=>location.hash=l,link);await W(H,900);
 await L.click('#transfer');await L.fill('#pasteLink','https://x/'+link);await L.click('#readLink');await W(L,900);ok('Status im Fenster: '+await L.textContent('#syncInfo'),/Zuletzt/.test(await L.textContent('#syncInfo')));await L.click('#closeMove');
 let l=await own(L);ok('Laptop hat beide Bestände, neueste Änderung gilt',l['de|sv08|001'][0]===1&&l['de|sv08|003'][0]===1&&l['de|sv08|005'][0]===2&&l['de|sv08|002'][0]===0);
@@ -26,5 +26,5 @@ ok('offline Geändertes ist angekommen',JSON.stringify(Object.entries(await own(
 const before=sent.length;await H.reload();await W(H,1500);ok('nach Neustart nur leere Anfrage',sent.slice(before).every(x=>x[1]===0));
 ok('falscher Schlüssel abgewiesen',JSON.parse(ctx.doPost({postData:{contents:'{"key":"x","since":0}'}}).t).ok===false);
 const big={};for(let i=0;i<4000;i++)big['en|base1|'+i]=[1,500+i];const t=JSON.parse(ctx.doPost({postData:{contents:JSON.stringify({key:P.key,since:0,changes:big})}}).t);ok('4000 Karten auf einmal',t.ok&&Object.keys(t.changes).length>4000);
-await L.click('#transfer');await L.screenshot({path:'/tmp/claude-0/s/866578010529/scratchpad/sync.png'});await L.click('#syncStop');ok('ausschaltbar',await L.isVisible('#syncOff'));
+await L.click('#transfer');await L.screenshot({path:'/tmp/claude-0/s/866578010529/scratchpad/sync.png'});ok('Herkunft, Datum und Wert kommen am Laptop an',JSON.stringify((await own(L))['de|sv08|001'][2])===JSON.stringify({h:'z',d:'2026-12-01',w:250}));L.on('dialog',d=>d.accept());await L.click('#dlgMove summary');await L.click('#syncStop');ok('ausschaltbar',await L.isVisible('#syncOff'));
 await b.close();srv.kill()})().catch(e=>{console.log(e);process.exit(1)});

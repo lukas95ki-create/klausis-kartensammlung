@@ -263,6 +263,7 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
 ::view-transition-old(cover),::view-transition-new(cover){height:100%;width:100%;object-fit:cover}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
 .sheet ol{margin:0 0 14px;padding-left:22px}.sheet li{margin:4px 0}.einf{display:flex;gap:8px}.einf .search{flex:1}.einf .btn{flex:none}
+.mehr{margin-top:14px}.mehr summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:600;cursor:pointer;list-style:none;touch-action:manipulation}.mehr summary::-webkit-details-marker{display:none}.mehr summary small{color:var(--muted);font-weight:500}.mehr summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px;transition:rotate .2s}.mehr[open] summary::after{rotate:225deg;translate:0 2px}.mehr .sets{margin-top:14px}
 .sheet details{margin-top:22px;border-top:1px solid var(--line)}.sheet summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}.sheet summary::before{content:"+";width:24px;color:var(--muted);font-size:20px}.sheet details[open] summary::before{content:"–"}
 </style>
 </head>
@@ -629,9 +630,16 @@ function home(){
     (begun.length?`<h2>Weitersammeln</h2><div class="sets">${begun.slice(0,8).map(setTile).join('')}</div>`:'')+rarChips(all)+
     `<div class="allehead"><h2>Alle Sets</h2><div class="seg" role="group" aria-label="Sets ordnen">${[['jahr','Nach Jahr'],['reihe','Nach Reihe']].map(([k,t])=>`<button data-g="${k}" aria-pressed="${k===grp}">${t}</button>`).join('')}</div></div>
     <div class="jump leiste" id="leiste">${parts.map(([e],i)=>`<button data-j="teil${i}">${esc(e)}</button>`).join('')}</div>`+
-    parts.map(([e,x],i)=>`<section class="teil" id="teil${i}"><h3>${esc(e)}<small>${x.length} ${x.length===1?'Set':'Sets'} · ${x.reduce((a,s)=>a+count(s),0).toLocaleString('de')} von ${x.reduce((a,s)=>a+s.c.length,0).toLocaleString('de')} Karten</small></h3><div class="sets">${x.map(setTile).join('')}</div></section>`).join('');
+    parts.map(([e,x],i)=>`<section class="teil" id="teil${i}"><h3>${esc(e)}<small>${x.length} ${x.length===1?'Set':'Sets'} · ${x.reduce((a,s)=>a+count(s),0).toLocaleString('de')} von ${x.reduce((a,s)=>a+s.c.length,0).toLocaleString('de')} Karten</small></h3>${teilSets(e,x)}</section>`).join('');
   spot();
 }
+// Viele kleine Decks und Boxen in einem Jahr: erst die großen Sets, der Rest aufklappbar. Angefangene bleiben immer sichtbar
+const auf=new Set();
+function teilSets(e,x){
+  const k=x.filter(s=>(s.id.startsWith('cm')||s.c.length<45)&&!count(s)), g=x.filter(s=>!k.includes(s)), S=l=>`<div class="sets">${l.map(setTile).join('')}</div>`;
+  return k.length<4||!g.length?S(x):S(g)+`<details class="mehr" data-e="${esc(e)}"${auf.has(e)?' open':''}><summary>Decks, Boxen und kleine Sets<small>${k.length}</small></summary>${S(k)}</details>`;
+}
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches?.('.mehr')) auf[d.open?'add':'delete'](d.dataset.e); },true);
 let grp='jahr'; try{ if(localStorage.getItem('klausi_ordnung')==='reihe') grp='reihe'; }catch(e){}
 // Promos, die über Jahre erschienen sind, und Decks ohne bekanntes Datum bekommen kein Jahr angedichtet
 const year=s=>!s.d||s.d.endsWith('-01-01')&&(s.l==='zh'&&!s.id.startsWith('cm')||/^(XYP|JP-BW-P|JP-ADV-P)$/.test(s.id))?'':s.d.slice(0,4);
@@ -650,7 +658,7 @@ function spot(){
   for(const x of L.children) x.ariaCurrent=null; b.ariaCurrent='true';
   L.scrollTo({left:b.offsetLeft-L.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});
 }
-{ let t=0; addEventListener('scroll',()=>{ t||=requestAnimationFrame(()=>{ t=0; spot(); }); },{passive:true}); }
+{ let t=0; const f=()=>{ t||=requestAnimationFrame(()=>{ t=0; spot(); }); }; addEventListener('scroll',f,{passive:true}); new ResizeObserver(f).observe($('main')); }
 function rarChips(all){
   const l=all.flatMap(s=>s.c), n=rcount(l), h=rcount(l.filter(c=>qty(c.key)>0)), x=[...RAR].reverse().filter(y=>n[y[0]]);
   return x.length?`<h2>Nach Seltenheit</h2><div class="jump rarl">${x.map(([k,t])=>`<button data-s="~${k}"><b>${k}</b><span>${esc(t)}</span><small>${(h[k]||0).toLocaleString('de')} von ${n[k].toLocaleString('de')}</small></button>`).join('')}</div>`:'';

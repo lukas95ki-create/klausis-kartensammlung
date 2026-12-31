@@ -47,10 +47,10 @@ if(teil==='daten'){
  await p.reload();await p.waitForSelector('.hero');ok('nach Neuladen da',(await own('de|sv08|003'))[2].w===123450);
 }
 if(teil==='rest'){
- await p.tap('#navMine');await W(1200);ok('Binder zeigt alle: '+await txt('#mstand'),/von 19\.963/.test(await txt('#mstand')));await p.tap('[data-f=have]');await W(500);ok('Habe ich',await p.locator('#stage .card:not(.has)').count()===0&&await p.locator('#stage .card.has').count()===9);await p.tap('[data-f=all]');
- await p.tap('[data-l=all]');await W(3500);ok('alle Sprachen: '+await txt('#mstand'),/^22von 105/.test(await txt('#mstand')));
- await p.tap('.hunt');await W(1200);ok('Gengar '+await txt('#prog'),/^2 von 247/.test(await txt('#prog')));await p.locator('#stage .card:not(.has) .tick').first().tap();ok('richtige Karte abgehakt',(await own('de|30th|090'))?.[0]===1&&/^3 von/.test(await txt('#prog')));
- await p.tap('[data-l=ja]');await W(500);ok('Gengar Japan '+await txt('#prog'),/^1 von 63/.test(await txt('#prog')));
+ await p.tap('#navMine');await W(1200);ok('Binder zeigt alle: '+await txt('#mstand'),/von 20\.488/.test(await txt('#mstand')));await p.tap('[data-f=have]');await W(500);ok('Habe ich',await p.locator('#stage .card:not(.has)').count()===0&&await p.locator('#stage .card.has').count()===9);await p.tap('[data-f=all]');
+ await p.tap('[data-l=all]');await W(3500);ok('alle Sprachen: '+await txt('#mstand'),/^22von 128/.test(await txt('#mstand')));
+ await p.tap('.hunt');await W(1200);ok('Gengar '+await txt('#prog'),/^2 von 301/.test(await txt('#prog')));await p.locator('#stage .card:not(.has) .tick').first().tap();ok('richtige Karte abgehakt',(await own('de|30th|090'))?.[0]===1&&/^3 von/.test(await txt('#prog')));
+ await p.tap('[data-l=ja]');await W(500);ok('Gengar Japan '+await txt('#prog'),/^1 von 72/.test(await txt('#prog')));
  await p.tap('[data-v=liste]');await W(600);ok('Scrollen zeigt Karten',await p.locator('#grid .card').count()>8);await p.locator('#grid .card .pic').nth(5).tap();await W(600);ok('aus Liste groß',await offen());await p.tap('#closeCard');await W(700);await p.tap('[data-v=binder]');await W(500);
  await p.tap('#back');await W(900);ok('Zurück führt zum Binder: '+await txt('#title'),(await txt('#title'))==='Mein Binder');await p.tap('#fwd');await W(900);ok('Vor führt zur Gengar-Jagd',(await txt('#title'))==='Gengar-Jagd'&&await p.locator('#fwd').isHidden());await p.tap('#back');await W(700);await p.tap('#back');await W(1500);await p.locator('[data-l=all]').tap();await W(3000);ok('Sets aller Sprachen '+await p.locator('.set').count(),await p.locator('.set').count()>950);
  await p.locator('.set[data-s=XY4]').first().evaluate(e=>e.scrollIntoView());await p.locator('.set[data-s=XY4]').first().tap();await W(1500);ok('Set: '+await txt('#title'),(await txt('#title'))==='Phantom Gate');await p.goBack();await W(3000);ok('zurück zu allen Sprachen',await p.locator('.set').count()>950);
@@ -58,7 +58,7 @@ if(teil==='rest'){
  await p.evaluate(()=>scrollTo(0,0));await p.locator('[data-l=de]').tap();await W(800);await p.locator('[data-s="~SAR"]').tap();await W(900);ok('SAR-Ansicht '+await txt('.stand'),/von 238/.test(await txt('.stand')));ok('kein Seitwärtsscrollen',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 }
 if(teil==='liste'){
- await p.tap('#navMine');await W(1500);await p.tap('[data-v=liste]');await W(900);const H=await p.evaluate(()=>document.documentElement.scrollHeight);ok('alle 19.963 zum Scrollen, Höhe '+H,H>1e6);
+ await p.tap('#navMine');await W(1500);await p.tap('[data-v=liste]');await W(900);const H=await p.evaluate(()=>document.documentElement.scrollHeight);ok('alle 20.488 zum Scrollen, Höhe '+H,H>1e6);
  ok('wenige Karten im Speicher '+await p.locator('#grid .card').count(),await p.locator('#grid .card').count()<60);
  await p.evaluate(()=>scrollTo(0,600000));await W(700);ok('weit unten sind Karten da',await p.evaluate(()=>{const e=document.elementFromPoint(190,420);return !!e.closest('.card')&&[...document.querySelectorAll('#grid img')].every(i=>i.src)}));await p.screenshot({path:S+'s1.png'});
  const i=await p.evaluate(()=>+document.elementFromPoint(190,420).closest('.card').dataset.i);await p.touchscreen.tap(190,420);await W(700);await p.screenshot({path:S+'s2.png'});ok('Karte aus der Mitte öffnet',await offen());for(let k=0;k<30;k++)await p.tap('#next');await W(600);const n=await txt('#bigName');await p.tap('#closeCard');await W(900);ok('scrollt zur zuletzt gezeigten Karte '+n,await p.evaluate(i=>{const e=document.querySelector('#grid .card[data-i="'+i+'"]');if(!e)return false;const r=e.getBoundingClientRect();return r.top>50&&r.bottom<innerHeight},i+30));
