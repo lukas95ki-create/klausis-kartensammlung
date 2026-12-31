@@ -115,7 +115,7 @@ const READY='Karte in den Rahmen halten. Sie wird von selbst erkannt.';
 async function open(api){
   A=api; $=A.$; if(!wired) wire(); main=A.first; skip='';
   $('scanLang').innerHTML='<option value="">Alle Sprachen</option>'+A.LANGS.map(([k,n])=>`<option value="${k}">Nur ${n}</option>`).join('');
-  $('scan').showModal(); reset(); prepare(); camera();
+  $('scan').showModal(); document.activeElement?.blur(); reset(); prepare(); camera();
 }
 // Zuletzt gescannte Sprache zuerst laden, damit es sofort losgeht. Die übrigen kommen im Hintergrund dazu
 let loading=null;
