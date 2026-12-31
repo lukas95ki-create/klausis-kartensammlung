@@ -6,6 +6,7 @@ Web-App zum Abhaken von Pokémon-Karten in sechs Sprachlisten. Installierbar auf
 - `katalog/<sprache>.js`: Kartenlisten, eine Karte ist `[Nr, Name, Bild, Originalname, Ersatzbild-Sprache, Variante, Zweitbild, feste ID]`
 - `katalog/logos.js`, `logos/`: Original-Set-Logos. Sets ohne auffindbares Logo zeigen drei echte Karten
 - `scan.js`, `scan/`: Kartenscanner und Fingerabdrücke aller Kartenbilder. Läuft ganz auf dem Gerät, Fotos werden nicht hochgeladen
+- `selten/`: Seltenheit je Karte. Deutsch und Englisch aus pokemon-tcg-data und TCGdex, bei asiatischen Karten Lücken über gleiche Motive gefüllt, sonst ohne Angabe. Erzeugt mit `werkzeug/seltenheit/` (Quellen als `p/` und `t/` entpackt danebenlegen)
 - `werkzeug/`: erzeugt `scan/` neu
 - `titel.woff2`: Schrift Lilita One (SIL Open Font License)
 - `sw.js`, `manifest.webmanifest`: Installation und Offline-Start

@@ -1,7 +1,7 @@
 // Hält App und Kartenlisten auf dem Gerät vor, damit die App auch ohne Netz startet.
 // Online gilt immer der neueste Stand. Kartenbilder verwaltet der Browser selbst.
 const CACHE = 'sammlung-v1';
-const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'titel.woff2', 'scan.js', 'katalog/logos.js'];
+const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'titel.woff2', 'scan.js', 'katalog/logos.js', 'katalog/gengar.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {

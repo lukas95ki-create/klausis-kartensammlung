@@ -182,6 +182,7 @@ function wire(){
   $('photo').onchange=e=>{ photo(e.target.files[0]); e.target.value=''; };
   $('torch').onclick=()=>{ const t=stream?.getVideoTracks()[0]; if(!t) return; t.on=!t.on; t.applyConstraints({advanced:[{torch:t.on}]}).catch(()=>{}); };
   $('res').onclick=e=>{
+    if(e.target.matches('.hitrow>img')){ const g=e.target.parentNode.classList.toggle('gross'), c=hits[sel].c; if(g&&c[2]) e.target.src=A.url(c[2],1); return; }
     const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.i){ sel=+b.dataset.i; one(); $('res').scrollTop=0; }
     else if(b.id==='take'){ const c=hits[sel].c; A.add(c.key,A.qty(c.key)+1); skip=hits[0].c.key; again(); hint(`${A.label(c)} ist eingetragen.`); }

@@ -62,14 +62,22 @@ main{padding:16px;max-width:1272px;margin:0 auto}
 .sethead .p{flex:1}.sethead p{margin:0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;justify-content:center}
 .chips .sep{width:1px;background:var(--line);margin:4px}
+main .rarl button{display:grid;border-radius:14px;padding:8px 14px;text-align:left;background:var(--panel);line-height:1.3}
+.rarl b{font:400 21px/1.1 var(--titel);color:var(--gelb)}.rarl span{font-size:14px}.rarl small{color:var(--muted);font-size:13px}
 /* Karten, in Liste und Binder gleich */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
 .pic{display:block;position:relative;width:100%;aspect-ratio:63/88;border:0;border-radius:4.5%/3.3%;padding:0;background:#141012;overflow:hidden}
-.pic img{width:100%;height:100%;object-fit:cover;display:block;opacity:.3}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;opacity:.5}
 .has .pic img{opacity:1}
 .grid .has .pic{box-shadow:0 0 0 3px var(--gelb)}
 .tick{position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#120e10b0;border:2px solid #ffffff80;display:grid;place-items:center;font-weight:800;font-size:16px}
 .has .tick{background:var(--gelb);border-color:var(--gelb);color:#231a00}
+.card,.pocket .card{position:relative}
+.pocket .tag{left:3px;bottom:3px;font-size:10px;line-height:15px;padding:0 4px;white-space:nowrap}
+.tick{padding:0;color:inherit;z-index:1}
+.tick::before{content:"";position:absolute;inset:-9px}
+.werkz{display:flex;gap:8px;justify-content:center;margin:0 auto 14px;max-width:620px}
+.werkz{flex-wrap:wrap}.werkz select{flex:1 1 150px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 10px;font-size:16px}
 .tag{position:absolute;left:5px;bottom:5px;background:#120e10e6;border-radius:6px;padding:0 6px;font-size:13px}
 .none{position:absolute;inset:0;display:grid;place-items:center;padding:8px;color:var(--muted);font-size:13px;text-align:center}
 .cap{display:flex;align-items:start;gap:6px;margin-top:5px;font-size:14px;line-height:1.3;cursor:pointer}
@@ -116,7 +124,13 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 dialog::backdrop{background:#000c}
 dialog h2{margin-top:0}
 dialog .btn{margin:4px 4px 4px 0}
-#big{display:block;margin:0 auto 12px;max-width:100%;max-height:60dvh;border-radius:14px}
+#dlgCard{padding:12px;text-align:center}
+#big{display:block;margin:0 auto 10px;width:min(100%,calc((92dvh - 215px)*63/88));aspect-ratio:63/88;object-fit:contain;border-radius:14px;touch-action:pan-y;-webkit-user-drag:none}
+#dlgCard h2{margin:0}#dlgCard p{margin:2px 0 8px}
+#dlgCard .knoepfe{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}#dlgCard .btn{margin:0;padding:0 8px}
+#dlgCard .qty{max-width:220px;margin:0 auto 8px}
+#dlgCard #closeCard{width:100%;margin-top:8px}
+.hitrow.gross{display:block;text-align:center}.hitrow.gross>img{width:min(100%,58dvh);margin-bottom:10px}
 textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px;padding:10px}
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#1b1719;border-radius:12px;padding:10px 16px;z-index:9;max-width:92vw}
 /* Scanner */
@@ -144,7 +158,10 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
 .alts img,.alts .none{position:static;display:grid;width:92px;height:128px;object-fit:cover;border-radius:6px;background:#141012;margin-bottom:4px}
 .alts [aria-pressed=true] img{box-shadow:0 0 0 3px var(--gelb)}
 .alts [aria-pressed=true]{color:var(--ink)}
-@media(max-width:480px){main{padding:12px}h1{font-size:21px}.sets{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:112px;padding:10px 10px 10px 28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.cap{font-size:13px}.grid .zoom{display:none}.binder{padding:7px}.inset .langs,.inset .search{display:none}.chips{gap:6px;margin:8px 0}.chips button{padding:0 11px;font-size:14px}.chips .sep{display:none}.sethead .fan{height:64px}.sethead .lg{height:64px}.sethead img{max-height:64px}}
+@media(max-width:480px){main{padding:12px}h1{font-size:21px}.sets{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:112px;padding:10px 10px 10px 28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.cap{font-size:13px}.grid .zoom{display:none}.binder{padding:7px}.inset .langs,.inset header .search{display:none}.chips{gap:6px;margin:8px 0}.chips button{padding:0 11px;font-size:14px}.chips .sep{display:none}.sethead .fan{height:64px}.sethead .lg{height:64px}.sethead img{max-height:64px}}
+.von{text-align:center;font-size:13px;color:var(--muted);padding:6px 0 12px}
+.hunt{display:flex;align-items:center;gap:16px;width:100%;margin:14px 0;padding:14px 16px;text-align:left;color:#fff;background:#4a2170;border:0;border-radius:16px;box-shadow:0 6px 18px #0006}
+.hunt .fan{flex:none;width:132px;height:96px}.hunt .ht{flex:1;min-width:0;display:grid;gap:5px}.hunt b{font-size:23px;line-height:1.1;font-family:inherit}.hunt small{color:#e6d8f5}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -160,6 +177,8 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
   <input class="search" id="q" type="search" autocomplete="off" aria-label="Karte oder Set suchen" placeholder="Karte suchen: Glurak oder 4/102">
 </div></header>
 <main id="main"><p class="muted">Karten werden geladen …</p></main>
+
+<footer class="von">von Lukas für Klausi</footer>
 
 <nav aria-label="Bereiche"><div>
   <button id="navSets">Alle Sets</button>
@@ -181,7 +200,7 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
   <img id="big" alt="">
   <h2 id="bigName"></h2><p class="muted" id="bigInfo"></p>
   <div class="qty" id="bigQty"><button data-d="-1" aria-label="Eine weniger">−</button><span></span><button data-d="1" aria-label="Eine mehr">+</button></div>
-  <button class="btn" id="prev">‹ Zurück</button><button class="btn main" id="bigTick"></button><button class="btn" id="next">Weiter ›</button><button class="btn" id="closeCard">Schließen</button>
+  <div class="knoepfe"><button class="btn" id="prev" aria-label="Vorige Karte">‹</button><button class="btn main" id="bigTick"></button><button class="btn" id="next" aria-label="Nächste Karte">›</button></div><button class="btn" id="closeCard">Schließen</button>
 </dialog>
 <dialog id="dlgMove">
   <h2>Handy und PC automatisch gleich halten</h2>
@@ -205,12 +224,15 @@ textarea{width:100%;height:80px;background:var(--bg);color:var(--ink);border:1px
 <div id="toast" role="status" hidden></div>
 
 <script src="katalog/logos.js"></script>
+<script src="katalog/gengar.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const LANGS=[['de','Deutsch'],['en','Englisch'],['ja','Japanisch'],['ko','Koreanisch'],['zh','Chinesisch'],['tw','Chinesisch (Taiwan)']];
 const LNAME={en:'englisch',de:'deutsch',ja:'japanisch'};
-const ERAS=['Mega-Entwicklung','Karmesin & Purpur','Gem Packs','Collect 151','Schwert & Schild','Sonne & Mond','XY','Klassik (1996–2002)','Promos & Boxen'];
+const ERAS=['Mega-Entwicklung','Karmesin & Purpur','Gem Packs','Collect 151','Schwert & Schild','Sonne & Mond','XY','Schwarz & Weiß','HeartGold & SoulSilver','Platin','Diamant & Perl','EX-Reihe','E-Karten (2001–2003)','Klassik (1996–2002)','Promos & Boxen'];
+const KURZ={de:'Deutsch',en:'Englisch',ja:'Japanisch',ko:'Koreanisch',zh:'Chinesisch',tw:'Taiwan'};
+const lname=l=>l==='all'?'alle Sprachen':LANGS.find(x=>x[0]===l)[1];
 // Karte im Katalog: [Nr, Name, Bild, Originalname, Ersatzbild-Sprache, Variante, Zweitbild, feste ID]
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
@@ -300,76 +322,143 @@ addEventListener('online',()=>sync()); addEventListener('focus',()=>later(300));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden||read(OKEY,[]).length) sync(); });
 
 /* ---------- Katalog laden, je Sprache eine Datei ---------- */
-let lang='de', setId='', mine=false, view='binder', filter='all', shown=0, list=[], cur=-1;
+let lang='de', glang='all', from='', run=0, setId='', mine=false, view='binder', filter='all', shown=0, list=[], cur=-1;
 try{ const l=localStorage.getItem('klausi_sprache'); if(LANGS.some(x=>x[0]===l)) lang=l; if(localStorage.getItem('klausi_ansicht')==='liste') view='liste'; }catch(e){}
 const loading={};
 function load(l){
   return loading[l]??=new Promise((ok,no)=>{
+    // Seltenheiten liegen getrennt. Fehlen sie, läuft die App ohne sie weiter
+    const rare=new Promise(done=>{ const x=document.createElement('script'); x.src=`selten/${l}.js`; x.onload=x.onerror=done; document.head.append(x); });
     const s=document.createElement('script');
     s.src=`katalog/${l}.js`;
-    s.onload=()=>{
-      for(const st of KATALOG[l]) st.c.forEach(c=>{ c.key=`${l}|${st.id}|${c[7]||c[0]}`; c.set=st; });
+    s.onload=async()=>{
+      for(const st of KATALOG[l]) st.c.forEach(c=>{ c.key=`${l}|${st.id}|${c[7]||c[0]}`; c.set=st; }), st.l=l;
+      await rare;
+      for(const st of KATALOG[l]){
+        const m={}, x=window.SELTEN?.[l]?.[st.id]||{};
+        for(const k in x) for(const n of x[k].split(',')) m[n]=k;
+        st.c.forEach(c=>c.r=m[c[7]||c[0]]||'');
+      }
       ok();
     };
     s.onerror=()=>{ delete loading[l]; no(); };
     document.head.append(s);
   });
 }
-const sets=()=>(window.KATALOG||{})[lang]||[];
+// Gengar-Jagd liegt fertig in katalog/gengar.js, damit dafür nicht alle Kataloge geladen werden müssen
+const GENGAR_ID='!gengar', hunt=()=>setId===GENGAR_ID, L=()=>hunt()&&!$('q').value?glang:lang;
+for(const l in window.GENGAR||{}) for(const st of GENGAR[l]){ st.l=l; for(const c of st.c){ c.key=`${l}|${st.id}|${c[7]||c[0]}`; c.set=st; c.r=c[8]||''; } }
+const gengars=l=>LANGS.flatMap(([k])=>l==='all'||l===k?(window.GENGAR?.[k]||[]).flatMap(s=>s.c):[]);
+const need=()=>lang!=='all'?[lang]:LANGS.map(x=>x[0]);
+const sets=()=>need().flatMap(l=>window.KATALOG?.[l]||[]);
 const count=s=>s.c.reduce((n,c)=>n+(qty(c.key)>0),0);
 const bar=(a,b)=>`<div class="bar${a===b?' full':''}"><i style="width:${a/b*100}%"></i></div>`;
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-\s]+/g,' ').trim();
 
 /* ---------- Anzeige ---------- */
 async function render(){
-  $('langs').innerHTML=LANGS.map(([k,n])=>`<button data-l="${k}" aria-pressed="${k===lang}">${n}</button>`).join('');
-  const want=lang;
-  try{ await load(want); }
-  catch(e){ if(want===lang) $('main').innerHTML='<p>Der Kartenkatalog konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</p>'; return; }
-  if(want!==lang) return;
-  const q=norm($('q').value), s=sets().find(x=>x.id===setId);
-  document.body.classList.toggle('inset',!!s&&!q); $('back').hidden=!s&&!q;
-  $('title').textContent=s&&!q?s.n:q?'Suche':mine?'Mein Binder':'Klausis Kartensammlung';
+  const me=++run;
+  $('langs').innerHTML=[['all','Alle Sprachen'],...LANGS].map(([k,n])=>`<button data-l="${k}" aria-pressed="${k===L()}">${n}</button>`).join('');
+  const q=norm($('q').value);
+  if(!hunt()||q){
+    try{ await Promise.all(need().map(load)); }
+    catch(e){ if(me===run) $('main').innerHTML='<p>Der Kartenkatalog konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</p>'; return; }
+    if(me!==run) return;
+  }
+  const s=setId&&lang!=='all'?sets().find(x=>x.id===setId):null, view=setId[0]==='~'||hunt();
+  document.body.classList.toggle('inset',!!s&&!q); $('back').hidden=!s&&!q&&!view;
+  $('title').textContent=s&&!q?s.n:q?'Suche':mine?'Mein Binder':hunt()?'Gengar-Jagd':view?rname(setId.slice(1)):'Klausis Kartensammlung';
   $('navSets').ariaCurrent=mine?null:'page'; $('navMine').ariaCurrent=mine?'page':null;
   if(q) return search(q);
   if(mine) return showMine();
+  if(hunt()) return showHunt();
   if(s) return showSet(s);
+  if(view) return showRar(setId.slice(1));
   home();
 }
+/* ---------- Seltenheit: Kürzel aus selten/<sprache>.js, hier von häufig nach selten ---------- */
+const RAR=[['C','Common','Häufig'],['U','Uncommon','Nicht so häufig'],['R','Rare','Selten'],['PR','Promo','Promokarte'],['PB','Pokéball-Reverse'],['H','Holo Rare'],['MB','Meisterball-Reverse'],['CC','Classic Collection'],['PIK','Pikachu Rare'],['PS','Prisma-Stern'],['BR','BREAK'],['ACE','ACE SPEC / Ass-Klasse'],['A','Amazing Rare'],['K','Radiant Rare'],['PRI','Prime'],['LVX','LV.X'],['LEG','LEGEND'],['RR','Double Rare'],['RRR','Triple Rare (VMAX, VSTAR)'],['MA','Mega Attack Rare'],['TG','Trainer-Galerie'],['CHR','Character Rare'],['S','Shiny Rare'],['AR','Illustration Rare'],['SH','Shining'],['ST','Gold-Stern'],['SR','Ultra Rare / Super Rare'],['CSR','Character Super Rare'],['SSR','Shiny Ultra Rare'],['HR','Rainbow Rare'],['UR','Secret / Hyper Rare (Gold)'],['SAR','Special Illustration Rare'],['FUT','Futuristic Rare'],['BWR','Black White Rare'],['MUR','Mega Hyper Rare']];
+const rank=Object.fromEntries(RAR.map((x,i)=>[x[0],i+1])), rname=k=>{ const x=RAR.find(y=>y[0]===k); return x?`${x[0]} · ${x[2]||x[1]}`:''; };
+const SORTS=[['nr','Nach Nummer'],['selten','Seltenste zuerst'],['haeufig','Häufigste zuerst'],['name','Nach Name'],['neu','Zuletzt geändert']];
+let sort='nr', rar='', era='';
+try{ const x=localStorage.getItem('klausi_sortierung'); if(SORTS.some(y=>y[0]===x)) sort=x; }catch(e){}
+function rcount(l){ const n={}; for(const c of l) n[c.r]=(n[c.r]||0)+1; return n; }
+// Auswahlfelder über der Kartenliste. l: alle Karten der Ansicht, bevor nach Seltenheit gefiltert wird
+function tools(l,noRar,eras){
+  const es=eras?ERAS.filter(e=>l.some(c=>c.set.s===e)):[]; if(!es.includes(era)) era=''; if(era) l=l.filter(c=>c.set.s===era);
+  const n=rcount(l); if(rar&&!n[rar==='-'?'':rar]) rar='';
+  const o=[...RAR].reverse().filter(x=>n[x[0]]).map(x=>`<option value="${x[0]}"${rar===x[0]?' selected':''}>${esc(rname(x[0]))} (${n[x[0]].toLocaleString('de')})</option>`).join('');
+  return `<div class="werkz">${es.length>1?`<select id="era" aria-label="Nach Reihe filtern"><option value="">Alle Reihen</option>${es.map(e=>`<option${era===e?' selected':''}>${esc(e)}</option>`).join('')}</select>`:''}${noRar||!o?'':`<select id="rar" aria-label="Nach Seltenheit filtern"><option value="">Alle Seltenheiten</option>${o}${n['']?`<option value="-"${rar==='-'?' selected':''}>Ohne Angabe (${n[''].toLocaleString('de')})</option>`:''}</select>`}<select id="sort" aria-label="Sortieren">${SORTS.map(([k,t])=>`<option value="${k}"${sort===k?' selected':''}>${t}</option>`).join('')}</select></div>`;
+}
+function arrange(l){
+  if(era) l=l.filter(c=>c.set.s===era);
+  if(rar) l=l.filter(c=>c.r===(rar==='-'?'':rar));
+  if(sort==='nr') return l;
+  const by={selten:(a,b)=>(rank[b.r]||0)-(rank[a.r]||0), haeufig:(a,b)=>(rank[a.r]||99)-(rank[b.r]||99), name:(a,b)=>label(a).localeCompare(label(b),'de'), neu:(a,b)=>(own[b.key]?.[1]||0)-(own[a.key]?.[1]||0)}[sort];
+  return [...l].sort(by);
+}
 /* ---------- Set-Logos: mehrere Quellen der Reihe nach, sonst Schriftzug ---------- */
-const COLOR={'Mega-Entwicklung':'#0f6f78','Karmesin & Purpur':'#8d1f3f','Gem Packs':'#5b3a8c','Collect 151':'#b3261e','Schwert & Schild':'#1f5fa8','Sonne & Mond':'#c4560f','XY':'#27509b','Klassik (1996–2002)':'#a9780a','Promos & Boxen':'#4b4a52'};
+const COLOR={'Mega-Entwicklung':'#0f6f78','Karmesin & Purpur':'#8d1f3f','Gem Packs':'#5b3a8c','Collect 151':'#b3261e','Schwert & Schild':'#1f5fa8','Sonne & Mond':'#c4560f','XY':'#27509b','Schwarz & Weiß':'#3a3f4a','HeartGold & SoulSilver':'#9a7412','Platin':'#5d6b7a','Diamant & Perl':'#4a5fb0','EX-Reihe':'#a8402a','E-Karten (2001–2003)':'#2c7a5b','Klassik (1996–2002)':'#a9780a','Promos & Boxen':'#4b4a52'};
 const logoUrl=l=>l[0]==='t'?`https://assets.tcgdex.net/${l.slice(1)}/logo.webp`:l[0]==='i'?`https://images.pokemontcg.io/${l.slice(1)}/logo.png`:l;
 // Kein Original-Logo zu finden: drei echte Karten aus dem Set zeigen, nichts nachbauen
 const wm=s=>`<span class="fan">${s.c.filter(c=>c[2]).slice(0,3).map(c=>`<img loading="lazy" decoding="async" data-logo="" alt="" src="${esc(url(c[2]))}">`).join('')||esc(s.n)}</span>`;
 function logo(s){
-  const l=window.LOGOS?.[lang]?.[s.id];
-  return l?`<img loading="lazy" decoding="async" data-logo="${esc(s.id)}" alt="${esc(s.n)}" src="${esc(logoUrl(l))}">`:wm(s);
+  const l=window.LOGOS?.[s.l]?.[s.id];
+  return l?`<img loading="lazy" decoding="async" data-logo="${esc(s.l+'|'+s.id)}" alt="${esc(s.n)}" src="${esc(logoUrl(l))}">`:wm(s);
 }
-function nextLogo(img){ if(!img.dataset.logo) return img.remove(); const s=sets().find(x=>x.id===img.dataset.logo); img.outerHTML=s?wm(s):''; }
+function nextLogo(img){ if(!img.dataset.logo) return img.remove(); const s=sets().find(x=>x.l+'|'+x.id===img.dataset.logo); img.outerHTML=s?wm(s):''; }
 function setTile(s){
   const h=count(s), all=h===s.c.length;
-  return `<button class="set${all?' full':''}" data-s="${esc(s.id)}" style="--c:${COLOR[s.s]||'#4b4a52'}"><span class="cover">${logo(s)}</span><b>${esc(s.n)}</b><small>${esc([s.id,s.d.slice(0,4)].join(' · '))}</small>${bar(h,s.c.length)}<small>${h} von ${s.c.length}</small></button>`;
+  return `<button class="set${all?' full':''}" data-s="${esc(s.id)}" data-sl="${s.l}" style="--c:${COLOR[s.s]||'#4b4a52'}"><span class="cover">${logo(s)}</span><b>${esc(s.n)}</b><small>${esc([lang==='all'?KURZ[s.l]:'',s.id,s.d.slice(0,4)].filter(Boolean).join(' · '))}</small>${bar(h,s.c.length)}<small>${h} von ${s.c.length}</small></button>`;
 }
 function home(){
   bd=null;
   const all=sets(), have=all.reduce((n,s)=>n+count(s),0), begun=all.filter(s=>count(s)), eras=ERAS.map(e=>[e,all.filter(s=>s.s===e)]).filter(x=>x[1].length);
-  $('main').innerHTML=`<p class="stand"><b>${have.toLocaleString('de')}</b><span>von ${all.reduce((n,s)=>n+s.c.length,0).toLocaleString('de')} Karten abgehakt (${LANGS.find(l=>l[0]===lang)[1]})</span></p>`+
-    `<div class="jump">${eras.map(([e],i)=>`<button data-j="era${i}">${esc(e)}</button>`).join('')}</div>`+
+  $('main').innerHTML=`<p class="stand"><b>${have.toLocaleString('de')}</b><span>von ${all.reduce((n,s)=>n+s.c.length,0).toLocaleString('de')} Karten abgehakt (${lname(lang)})</span></p>`+
+    huntTile()+`<div class="jump">${eras.map(([e],i)=>`<button data-j="era${i}">${esc(e)}</button>`).join('')}</div>`+rarChips(all)+
     (begun.length?`<h2>Angefangene Sets</h2><div class="sets">${begun.map(setTile).join('')}</div>`:'')+
     eras.map(([e,x],i)=>`<h2 id="era${i}">${esc(e)}</h2><div class="sets">${x.map(setTile).join('')}</div>`).join('');
 }
+function rarChips(all){
+  const l=all.flatMap(s=>s.c), n=rcount(l), h=rcount(l.filter(c=>qty(c.key)>0)), x=[...RAR].reverse().filter(y=>n[y[0]]);
+  return x.length?`<h2>Nach Seltenheit</h2><div class="jump rarl">${x.map(([k,t])=>`<button data-s="~${k}"><b>${k}</b><span>${esc(t)}</span><small>${(h[k]||0).toLocaleString('de')} von ${n[k].toLocaleString('de')}</small></button>`).join('')}</div>`:'';
+}
+function huntTile(){
+  const l=gengars('all'); if(!l.length) return '';
+  const h=l.filter(c=>qty(c.key)>0).length, pic=['de|me02.5|284','de|swsh8|271','de|sm9|165'].map(k=>l.find(c=>c.key===k)).filter(Boolean);
+  return `<button class="hunt" data-s="${GENGAR_ID}"><span class="fan">${pic.map(c=>`<img loading="lazy" decoding="async" data-logo="" alt="" src="${esc(url(c[2]))}">`).join('')}</span><span class="ht"><b>Gengar-Jagd</b><small>Alle Gengar-Karten aus allen Sprachen</small>${bar(h,l.length)}<small>${h} von ${l.length}</small></span></button>`;
+}
+function showHunt(){
+  const all=gengars(glang), h=all.filter(c=>qty(c.key)>0).length;
+  const l=all.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have')).sort((a,b)=>glang==='all'?0:b.set.d.localeCompare(a.set.d));
+  $('main').innerHTML=`<div class="sethead"><div class="p" id="prog"></div></div><div class="chips">${chips(FILT)}<span class="sep"></span>${views()}</div>${tools(l,0,1)}<div id="body"></div>`;
+  huntProg(); body(arrange(l),filter==='miss'?'Alle Gengar gefangen!':'Noch kein Gengar abgehakt.','#5b2a86');
+}
+function huntProg(){ const l=gengars(glang), h=l.filter(c=>qty(c.key)>0).length; if($('prog')) $('prog').innerHTML=`<p><b>${h}</b> von ${l.length} Gengar-Karten (${lname(glang)}), ${l.length-h} fehlen</p>${bar(h,l.length)}`; }
+function showRar(k){
+  const all=sets().flatMap(s=>s.c.filter(c=>c.r===k)), h=all.filter(c=>qty(c.key)>0).length;
+  const l=all.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have')); rar='';
+  $('main').innerHTML=`<p class="stand" style="justify-content:center"><b>${h.toLocaleString('de')}</b><span>von ${all.length.toLocaleString('de')} Karten aus allen Sets (${lname(lang)})</span></p><div class="chips">${chips(FILT)}<span class="sep"></span>${views()}</div>${tools(l,true,1)}<div id="body"></div>`;
+  body(arrange(l),filter==='miss'?'Hier fehlt keine Karte mehr.':'Noch keine Karte davon abgehakt.');
+}
+const FILT=[['all','Alle'],['miss','Fehlen'],['have','Habe ich']];
 const chips=a=>a.map(([k,n])=>`<button data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('');
 const views=()=>[['binder','Binder'],['liste','Liste']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${view===k}">${n}</button>`).join('');
 function showSet(s){
   const l=s.c.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have'));
-  $('main').innerHTML=`<div class="sethead"><div class="lg">${logo(s)}</div><div class="p" id="prog"></div></div><div class="chips">${chips([['all','Alle'],['miss','Fehlen'],['have','Habe ich']])}<span class="sep"></span>${views()}</div><div id="body"></div>`;
+  $('main').innerHTML=`<div class="sethead"><div class="lg">${logo(s)}</div><div class="p" id="prog"></div></div><div class="chips">${chips(FILT)}<span class="sep"></span>${views()}</div>${tools(l)}<div id="body"></div>`;
   progress(s);
-  body(l,filter==='miss'?'Hier fehlt keine Karte mehr.':'Noch keine Karte abgehakt.',COLOR[s.s]);
+  body(arrange(l),filter==='miss'?'Hier fehlt keine Karte mehr.':'Noch keine Karte abgehakt.',COLOR[s.s]);
 }
+// Mein Binder: alle Karten der gewählten Sprache, fehlende sind blass. Einschränken über die Auswahl
 function showMine(){
-  const l=sets().flatMap(s=>s.c.filter(c=>qty(c.key)>0)), n=l.reduce((a,c)=>a+qty(c.key),0);
-  $('main').innerHTML=`<p class="stand" style="justify-content:center"><b>${l.length.toLocaleString('de')}</b><span>${l.length===1?'Karte':'verschiedene Karten'}, ${n.toLocaleString('de')} insgesamt (${LANGS.find(x=>x[0]===lang)[1]})</span></p><div class="chips">${views()}</div><div id="body"></div>`;
-  body(l,'In dieser Sprache ist noch keine Karte abgehakt. Scann eine mit dem Knopf unten oder hake sie im Set ab.');
+  const all=sets().flatMap(s=>s.c), l=all.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have'));
+  $('main').innerHTML=`<p class="stand" id="mstand" style="justify-content:center"></p>${huntTile()}<div class="chips">${chips(FILT)}<span class="sep"></span>${views()}</div>${tools(l,0,1)}<div id="body"></div>`;
+  mineProg(); body(arrange(l),filter==='miss'?'Hier fehlt keine Karte mehr.':'Noch keine Karte abgehakt. Scann eine mit dem Knopf unten oder tippe auf den Kreis an der Karte.');
+}
+function mineProg(){
+  let n=0,h=0,m=0; for(const s of sets()) for(const c of s.c){ const q=qty(c.key); n++; if(q){ h++; m+=q; } }
+  if($('mstand')) $('mstand').innerHTML=`<b>${h.toLocaleString('de')}</b><span>von ${n.toLocaleString('de')} Karten, ${m.toLocaleString('de')} mit Doppelten (${lname(lang)})</span>`;
 }
 function body(l,empty,color){
   if(!l.length){ list=l; bd=null; $('body').innerHTML=`<p class="leer">${empty}</p>`; return; }
@@ -495,8 +584,8 @@ function search(q){
     }else if(norm(c[1]).includes(q)||(c[3]&&norm(c[3]).includes(q))||strip(c[0])===strip(q)) res.push(c);
   }
   bd=null;
-  $('main').innerHTML=(hitSets.length?`<h2>Sets</h2><div class="sets">${hitSets.map(setTile).join('')}</div>`:'')+`<h2>${res.length.toLocaleString('de')} ${res.length===1?'Karte':'Karten'} gefunden</h2><div class="grid" id="grid"></div><button class="btn" id="more" hidden>Mehr anzeigen</button>`;
-  start(res,'Keine Karte gefunden. Prüfe oben die Sprache oder such nach der Nummer, zum Beispiel 4/102.');
+  $('main').innerHTML=(hitSets.length?`<h2>Sets</h2><div class="sets">${hitSets.map(setTile).join('')}</div>`:'')+`<h2>${res.length.toLocaleString('de')} ${res.length===1?'Karte':'Karten'} gefunden</h2>${res.length?`<div class="chips">${chips(FILT)}</div>`+tools(res,0,1):''}<div class="grid" id="grid"></div><button class="btn" id="more" hidden>Mehr anzeigen</button>`;
+  start(arrange(res.filter(c=>filter==='all'||(qty(c.key)>0)===(filter==='have'))),res.length?'Keine Karte passt zu dieser Auswahl.':'Keine Karte gefunden. Wähl oben „Alle Sprachen“ oder such nach der Nummer, zum Beispiel 4/102.');
 }
 function start(l,empty){
   list=l; shown=0; bd=null; $('grid').innerHTML='';
@@ -508,25 +597,25 @@ function more(){
   shown=Math.min(list.length,shown+120);
   $('more').hidden=shown>=list.length;
 }
-const nr=c=>String(c[0]).startsWith('#')?'Bild '+c[0].slice(1):'Nr. '+c[0];
+const nr=c=>c[0]==='–'?'ohne Nummer':String(c[0]).startsWith('#')?'Bild '+c[0].slice(1):'Nr. '+c[0];
 const label=c=>c[1]||nr(c);
 function cardHtml(c,i){
-  const n=qty(c.key), found=mine||!setId||$('q').value;
-  return `<div class="card${n?' has':''}" data-i="${i}"><button class="pic" aria-pressed="${n>0}" aria-label="${esc(label(c)+', '+nr(c)+(c[5]?', '+c[5]:''))} abhaken">`+
+  const n=qty(c.key), found=mine||!setId||'~!'.includes(setId[0])||$('q').value;
+  return `<div class="card${n?' has':''}" data-i="${i}"><button class="pic" aria-label="${esc(label(c)+', '+nr(c)+(c[5]?', '+c[5]:''))} groß ansehen">`+
     (c[2]?`<img loading="lazy" decoding="async" alt="" src="${esc(url(c[2]))}">`:`<span class="none">Kein Bild verfügbar</span>`)+
-    `<span class="tick">${n>1&&bd?n+'×':n?'✓':''}</span>${c[4]?`<span class="tag">Bild ${LNAME[c[4]]}</span>`:''}</button>`+
-    `<div class="cap"><span>${esc(label(c))}<small>${esc([c[1]?nr(c):'',c[5],found?c.set.n:''].filter(Boolean).join(' · '))}</small></span><button class="zoom" aria-label="Groß ansehen">Groß</button></div>${qtyHtml(n)}</div>`;
+    `${c[4]?`<span class="tag">Bild ${LNAME[c[4]]}</span>`:''}</button><button class="tick" aria-pressed="${n>0}" aria-label="${esc(label(c)+', '+nr(c))} abhaken">${n>1&&bd?n+'×':n?'✓':''}</button>`+
+    `<div class="cap"><span>${esc(label(c))}<small>${esc([c[1]?nr(c):'',L()==='all'?KURZ[c.set.l]:'',c.r,c[5],found?c.set.n:''].filter(Boolean).join(' · '))}</small></span></div>${qtyHtml(n)}</div>`;
 }
 const qtyHtml=n=>n?`<div class="qty"><button data-d="-1" aria-label="Eine weniger">−</button><span>${n}×</span><button data-d="1" aria-label="Eine mehr">+</button></div>`:'';
 function update(i){
   const c=list[i], n=qty(c.key), el=document.querySelector(`.card[data-i="${i}"]`);
   if(el){
     el.classList.toggle('has',n>0);
-    el.querySelector('.pic').setAttribute('aria-pressed',n>0);
+    el.querySelector('.tick').setAttribute('aria-pressed',n>0);
     el.querySelector('.tick').textContent=n>1&&bd?n+'×':n?'✓':'';
     el.querySelector('.qty')?.remove(); el.insertAdjacentHTML('beforeend',qtyHtml(n));
   }
-  if(!$('q').value&&!mine) progress(sets().find(s=>s.id===setId));
+  if($('q').value) return; if(mine) return mineProg(); if(hunt()) huntProg(); else if(lang!=='all') progress(sets().find(s=>s.id===setId));
 }
 // Bild fehlt beim Anbieter: erst das Zweitbild versuchen, dann Platzhalter
 document.addEventListener('error',e=>{
@@ -535,7 +624,7 @@ document.addEventListener('error',e=>{
   const c=list[img.closest('.card')?.dataset.i]; if(!c){ if(img.closest('#res')) img.outerHTML='<span class="none">Kein Bild verfügbar</span>'; return; }
   if(c[6]&&!img.dataset.alt){
     img.dataset.alt=1; img.src=url(c[6]);
-    img.parentNode.insertAdjacentHTML('beforeend','<span class="tag">Bild '+(lang==='de'?'englisch':'japanisch')+'</span>');
+    img.parentNode.insertAdjacentHTML('beforeend','<span class="tag">Bild '+(/^(ten|i)/.test(c[6])?'englisch':'japanisch')+'</span>');
   }else img.outerHTML='<span class="none">Kein Bild verfügbar</span>';
 },true);
 
@@ -547,7 +636,8 @@ function openCard(i){
   b.onerror=()=>{ tries.shift(); if(tries.length) b.src=tries[0]; else b.hidden=true; };
   if(tries.length) b.src=tries[0];
   $('bigName').textContent=label(c);
-  $('bigInfo').textContent=[c[3],nr(c),c[5],c.set.n].filter(Boolean).join(' · ');
+  $('bigInfo').textContent=[c[3],nr(c),rname(c.r),c[5],c.set.n,KURZ[c.set.l]].filter(Boolean).join(' · ');
+  for(const j of [i-1,i+1]) if(list[j]?.[2]) new Image().src=url(list[j][2],1);
   $('bigTick').textContent=qty(c.key)?'✓ Habe ich':'Abhaken';
   $('bigQty').hidden=!qty(c.key); $('bigQty').children[1].textContent=qty(c.key)+'×';
   $('prev').disabled=!i; $('next').disabled=i>=list.length-1;
@@ -583,11 +673,16 @@ async function readCode(code){
 let tt; function toast(t){ const e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(tt); tt=setTimeout(()=>e.hidden=true,4500); }
 
 /* ---------- Bedienung ---------- */
-function go(id){ setId=id; mine=id==='*'; filter='all'; $('q').value=''; history.pushState({s:id},''); render(); scrollTo(0,0); }
-addEventListener('popstate',e=>{ setId=e.state?.s||''; mine=setId==='*'; $('q').value=''; render(); });
-$('langs').onclick=e=>{ const l=e.target.dataset.l; if(!l) return; lang=l; if(!mine) setId=''; try{ localStorage.setItem('klausi_sprache',l); }catch(x){} $('main').innerHTML='<p class="muted">Karten werden geladen …</p>'; render(); };
-$('back').onclick=()=>{ if($('q').value){ $('q').value=''; render(); }else{ setId=''; mine=false; history.replaceState(null,''); render(); } scrollTo(0,0); };
+function go(id,l){ const was=[setId,lang]; from=l&&lang==='all'?'all':''; if(l) lang=l; if(id===GENGAR_ID) glang='all'; setId=id; mine=id==='*'; filter='all'; rar=era=''; $('q').value=''; history.replaceState({s:was[0],l:was[1]},''); history.pushState({s:id,l:lang},''); render(); scrollTo(0,0); }
+addEventListener('popstate',e=>{ setId=e.state?.s||''; lang=e.state?.l||lang; from=''; mine=setId==='*'; rar=era=''; $('q').value=''; render(); });
+$('langs').onclick=e=>{ const l=e.target.dataset.l; if(!l) return; if(hunt()&&!$('q').value){ glang=l; rar=''; pages[setId]=0; return render(); } lang=l; from=''; pages[setId]=0; if(!mine&&setId[0]!=='~') setId=''; if(l!=='all') try{ localStorage.setItem('klausi_sprache',l); }catch(x){} $('main').innerHTML='<p class="muted">Karten werden geladen …</p>'; render(); };
+$('back').onclick=()=>{ if($('q').value){ $('q').value=''; render(); }else{ setId=''; mine=false; if(from){ lang=from; from=''; } history.replaceState({s:'',l:lang},''); render(); } scrollTo(0,0); };
 let ti; $('q').oninput=()=>{ clearTimeout(ti); ti=setTimeout(()=>{ scrollTo(0,0); render(); },250); };
+$('main').onchange=e=>{
+  if(e.target.id==='sort'){ sort=e.target.value; try{ localStorage.setItem('klausi_sortierung',sort); }catch(x){} }
+  else if(e.target.id==='rar') rar=e.target.value; else if(e.target.id==='era') era=e.target.value; else return;
+  pages[setId]=0; const y=scrollY; render().then(()=>scrollTo(0,y));
+};
 $('main').onclick=e=>{
   if(swallow){ swallow=false; return; }
   const j=e.target.closest('[data-j]'), v=e.target.closest('[data-v]'), t=e.target.closest('[data-t]');
@@ -595,19 +690,22 @@ $('main').onclick=e=>{
   if(v){ view=v.dataset.v; try{ localStorage.setItem('klausi_ansicht',view); }catch(x){} return render(); }
   if(t) return turn(+t.dataset.t);
   const s=e.target.closest('[data-s]'), f=e.target.closest('[data-f]'), card=e.target.closest('.card');
-  if(s) return go(s.dataset.s);
+  if(s) return go(s.dataset.s,s.dataset.sl);
   if(f){ filter=f.dataset.f; pages[setId]=0; return render(); }
   if(e.target.id==='more') return more();
   if(!card) return;
   const i=+card.dataset.i, d=e.target.closest('[data-d]');
   if(d){ setQty(list[i].key,qty(list[i].key)+ +d.dataset.d); update(i); }
-  else if(e.target.closest('.zoom')||e.target.closest('.cap')) openCard(i);
-  else if(e.target.closest('.pic')) toggle(i);
+  else if(e.target.closest('.tick')) toggle(i);
+  else if(e.target.closest('.cap,.pic')) openCard(i);
 };
 $('bigTick').onclick=()=>{ toggle(cur); openCard(cur); };
 $('prev').onclick=()=>openCard(cur-1);
 $('next').onclick=()=>openCard(cur+1);
 $('bigQty').onclick=e=>{ const d=e.target.dataset.d; if(!d) return; const k=list[cur].key; setQty(k,qty(k)+ +d); update(cur); openCard(cur); };
+// Große Karte: wischen blättert, Tipp daneben schließt
+{ let x=null; const b=$('big'); b.onpointerdown=e=>x=e.clientX; b.onpointerup=e=>{ if(x===null) return; const d=e.clientX-x; x=null; if(d>45&&cur>0) openCard(cur-1); if(d<-45&&cur<list.length-1) openCard(cur+1); }; b.onpointercancel=()=>x=null; b.ondragstart=e=>e.preventDefault(); }
+$('dlgCard').onclick=e=>{ if(e.target===$('dlgCard')){ const r=e.target.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) e.target.close(); } };
 $('closeCard').onclick=()=>$('dlgCard').close();
 $('dlgCard').onkeydown=e=>{ if(e.key==='ArrowLeft'&&cur>0) openCard(cur-1); if(e.key==='ArrowRight') openCard(cur+1); };
 $('transfer').onclick=async()=>{ $('dlgMove').showModal(); showSync(); $('linkText').value=location.href.split('#')[0]+'#s='+await pack(); };
@@ -627,7 +725,7 @@ $('navMine').onclick=()=>go('*');
 $('scanBtn').onclick=async()=>{
   try{ window.Scanner||await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='scan.js'; s.onload=ok; s.onerror=no; document.head.append(s); }); }
   catch(e){ return toast('Der Scanner konnte nicht geladen werden. Prüfe die Internetverbindung.'); }
-  Scanner.open({$,LANGS,esc,url,label,nr,qty,load,getLang:()=>lang,
+  Scanner.open({$,LANGS,esc,url,label,nr,qty,load,getLang:()=>lang==='all'?localStorage.getItem('klausi_sprache')||'de':lang,
     setLang:l=>{ lang=l; if(!mine) setId=''; try{ localStorage.setItem('klausi_sprache',l); }catch(e){} },
     add:(k,n)=>setQty(k,n), closed:render,
     search:t=>{ $('q').value=t; render(); $('q').focus(); }});
