@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const S='/tmp/claude-0/s/866578010529/scratchpad/';const {spawn}=require('child_process');
+(async()=>{const srv=spawn('python3',['-m','http.server','8124','--bind','127.0.0.1'],{cwd:'/home/user/klausis-kartensammlung',stdio:'ignore'});await new Promise(r=>setTimeout(r,700));
+const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+S+'cam.y4m']});
+const c=await b.newContext({viewport:{width:390,height:844},permissions:['camera'],serviceWorkers:'block'});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://127.0.0.1:8124/');await p.waitForSelector('.set');await p.click('#scanBtn');
+await p.waitForTimeout(1500);await p.screenshot({path:S+'s1.png'});
+await p.waitForSelector('#take',{timeout:15000});await p.waitForTimeout(1200);console.log('LIVE erkannt:',(await p.textContent('.hitrow')).replace(/\s+/g,' '));await p.screenshot({path:S+'s2.png'});
+await p.click('#take');await p.waitForTimeout(1500);console.log('danach:',await p.textContent('#hint'),'| Karte offen:',await p.isVisible('#res'),await p.evaluate(()=>localStorage.klausi_sammlung_v1));
+await p.setInputFiles('#photo',S+'foto.jpg');await p.waitForSelector('#take',{timeout:20000});await p.waitForTimeout(800);console.log('FOTO erkannt:',(await p.textContent('.hitrow')).replace(/\s+/g,' '));await p.screenshot({path:S+'s3.png'});
+await p.click('#again');await p.click('#scanClose');await p.click('#navMine');await p.waitForTimeout(1000);await p.screenshot({path:S+'s4.png'});
+await b.close();srv.kill();process.exit()})().catch(e=>{console.log(e.message);process.exit(1)});

@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs');
+const S='/tmp/claude-0/s/866578010529/scratchpad/',R='/home/user/klausis-kartensammlung/',port=+process.argv[3],n=process.argv[2];
+const T={html:'text/html',js:'text/javascript',woff2:'font/woff2',json:'application/json',bin:'application/octet-stream',png:'image/png',webp:'image/webp'};
+http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(R+p,(e,d)=>{r.writeHead(e?404:200,{'content-type':T[p.split('.').pop()]||'text/plain'});r.end(d)})}).listen(port);
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:n==='m'?{width:390,height:844}:{width:1280,height:900},hasTouch:n==='m',isMobile:n==='m',serviceWorkers:'block'});const p=await c.newPage();p.setDefaultTimeout(9000);
+p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));p.on('console',m=>m.type()==='error'&&!/404|Failed to load/.test(m.text())&&console.log('CON',m.text()));
+await p.addInitScript(()=>{if(localStorage.klausi_sammlung_v1)return;const o={};for(let i=1;i<30;i++)if(i%3)o['de|sv08|'+String(i).padStart(3,'0')]=[i%7?1:3,1];o['ja|XY4|33']=[1,5];o['en|swsh8|271']=[1,6];o['de|sv08|238']=[1,6,{h:'z',d:'2026-11-08'}];o['de|swsh8|271']=[1,7];o['de|sv03.5|199']=[1,7,{h:'k'}];o['de|me02.5|284']=[1,7];localStorage.klausi_sammlung_v1=JSON.stringify(o)});
+const shot=x=>p.screenshot({path:S+'l'+n+x+'.png'}), W=t=>p.waitForTimeout(t);
+await p.goto(`http://localhost:${port}/`);await p.waitForSelector('.set');await W(3500);await shot(1);
+await p.click('.set[data-s=sv08]');await W(2200);await shot(2);
+await p.locator('#stage .card .pic').first().click();await W(1800);await shot(3);await p.click('#closeCard');await W(700);console.log('zu',await p.locator('#dlgCard').evaluate(d=>d.open));
+await p.click('#fbtn');await W(600);await shot(4);await p.click('[data-k=ok]');
+await p.click('#navMine');await W(2000);await shot(5);await p.click('#navSets');await W(1500);await p.click('.hunt');await W(1500);await shot(6);
+await b.close();process.exit()})().catch(e=>{console.log('ABBRUCH',e.message.slice(0,500));process.exit()});
