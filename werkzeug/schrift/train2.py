@@ -33,7 +33,7 @@ def arbeit(q,idx,seed,B):
     while 1:
         xs=[];ys=[]
         for k in range(6):
-            for i in rng.choice(idx[k],B): xs.append(aug(np.array(X[i]))); ys.append(k)
+            for i in rng.choice(idx[k],(17,17,8,8,11,11)[k]): xs.append(aug(np.array(X[i]))); ys.append(k)
         q.put((np.stack(xs),np.array(ys)))
 import torch,torch.nn as nn,torch.nn.functional as F
 def c(i,o,k,st): return nn.Sequential(nn.Conv2d(i,o,k,st,k//2,bias=False),nn.BatchNorm2d(o))

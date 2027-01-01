@@ -77,7 +77,7 @@ function match(ix,im,guess,refine=2,rounds=4){
   const h=idx.map(i=>({i,s:best[i],l:ix.l,k:ix.keys[i]})); h.pose=l.sort((a,b)=>b[0]-a[0])[0][1]; return h;
 }
 const around=(cx,cy,w)=>{ const o=[]; for(const s of [.9,1,1.1]) for(const x of [-.07,0,.07]) for(const y of [-.08,0,.08]) o.push([cx+x*w,cy+y*w,w*s,0]); return o; };
-const quick=(cx,cy,w)=>{ const o=[]; for(const x of [-.06,0,.06]) for(const y of [-.07,0,.07]) o.push([cx+x*w,cy+y*w,w,0]); return o; };
+const quick=(cx,cy,w,t=1)=>{ const o=[]; for(const x of [-.06,0,.06]) for(const y of [-.07,0,.07]) o.push([cx+x*t*w,cy+y*t*w,w,0]); return o; };
 // Foto ohne Rahmen: Karte kann überall und verschieden groß sein
 function anywhere(W,H){
   const o=[], full=Math.min(W,H*CW/CH);
@@ -214,17 +214,19 @@ function loop(){
   clearTimeout(timer);
   timer=setTimeout(()=>{ if(stream&&on.length&&!busy&&$('res').hidden&&!document.hidden) look(false); if(stream) loop(); },220);
 }
-// Beste Liste für dieses Bild. Die vom letzten Treffer ist zuerst dran. Langsame Geräte prüfen je Bild nur zwei Listen, reihum
-let heiss=null;
+// Beste Liste für dieses Bild. Die vom letzten Treffer ist zuerst dran, an derselben Stelle. Langsame Geräte prüfen je Bild nur zwei Listen, reihum
+// Gesucht wird abwechselnd eng um die Rahmenmitte und weiter außen, falls die Karte nicht genau im Rahmen liegt
+let heiss=null, ort=null, weit=0;
 function best(im,force){
   const o=heiss&&on.includes(heiss)?[heiss,...on.filter(x=>x!==heiss)]:on;
-  let b=null; const t=performance.now(), l=slow&&!force&&o.length>2?[o[0],o[1+tick++%(o.length-1)]]:o;
-  for(const ix of l){ const h=match(ix,im,quick(82,114.5,126),1,2); if(!b||h[0].s>b.h[0].s) b={h,ix}; if(b.h[0].s>=LIVE) break; }
+  let b=null; const t=performance.now(), l=slow&&!force&&o.length>2?[o[0],o[1+(tick++>>1)%(o.length-1)]]:o;
+  const g=quick(82,114.5,126,weit++%2&&!force?2.2:1); if(heiss) g.unshift(ort);
+  for(const ix of l){ const h=match(ix,im,g,1,2); if(!b||h[0].s>b.h[0].s) b={h,ix}; if(b.h[0].s>=LIVE) break; }
   if(l.length===on.length&&on.length>2) slow=performance.now()-t>260;
-  heiss=b.h[0].s>=LIVE?b.ix:null;
+  heiss=b.h[0].s>=LIVE?b.ix:null; ort=b.h.pose;
   return b;
 }
-const full=(ix,im)=>merge(match(ix,im,around(82,114.5,126)),on.filter(x=>x!==ix),im);
+const full=(ix,im)=>merge(match(ix,im,[ort,...around(82,114.5,126)]),on.filter(x=>x!==ix),im);
 /* Schrift lesen. Mehrere Bilder derselben Karte zählen zusammen, bis die Sprache klar ist */
 let lp=null, reads=0;
 function read(h,feinbild,k){ if(!netz) return; const p=lies(netz,schriftbild(feinbild,h.pose,k)); lp=lp?lp.map((v,i)=>v+p[i]):p; reads++; }

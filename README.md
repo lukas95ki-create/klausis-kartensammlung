@@ -32,7 +32,7 @@ Nach jeder Änderung am Katalog, sonst kennt der Scanner die neuen Karten nicht 
     node werkzeug/1-bilder.js /tmp/bilder
     python3 werkzeug/2-abdruecke.py /tmp/bilder
 
-Bei gleichem Motiv entscheidet die Schrift auf der Karte über die Sprache: ein kleines Faltungsnetz (`scan/schrift.bin`, 80 KB) liest das ganze Kartenbild. Neu lernen (`werkzeug/schrift/`, braucht PyTorch): `laden.js` holt Lernbilder, `wm.py` und `train.py` lernen, `export.py` schreibt die Gewichte, `mk2.py` und `ev4.js` messen mit Karten, die nicht zum Lernen dienten.
+Bei gleichem Motiv entscheidet die Schrift auf der Karte über die Sprache: ein kleines Faltungsnetz (`scan/schrift.bin`, 190 KB) liest Namenszeile und Textteil, das Artwork bleibt außen vor. Es läuft auf dem Gerät wie der Rest. Neue Karten brauchen kein neues Lernen. Falls doch (`werkzeug/schrift/`, Stand und Messwerte in `STAND.md`, braucht PyTorch): `laden2.js` holt Lernbilder, `wz.py` und `vor.py` rechnen das Wasserzeichen der koreanischen Bilder heraus, `train2.py` lernt, `export2.py` schreibt die Gewichte. `mk3.py` und `ev5.js` messen mit Karten, die nicht zum Lernen dienten, `e2e.js` und `foto.js` prüfen Kamera und Galerie im Browser.
 
 Schwellen in `scan.js`: `LIVE` für die automatische Erkennung, `SURE` für „Erkannt“ statt „Unsicher“, `TWIN` für Karten mit gleichem Motiv.
 
