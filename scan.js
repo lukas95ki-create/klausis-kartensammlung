@@ -153,17 +153,21 @@ else{
 /* ---------- Oberfläche ---------- */
 let A,$,stream,timer,on=[],main='',prep=0,streak=0,gone=0,lastKey='',skip=new Set(),hits=[],sel=0,busy=false,wired=false,session=0,slow=false,tick=0;
 let her=''; // zuletzt gewählte Herkunft
-const cache={}, cards=new Map();
+const cache={}, cards=new Map(), zeigt=new Map(), ohne={}; // Karten ohne eigenen Abdruck: zeigt je Bild, das sie als Beispiel nutzen, ohne je Sprache und Name
 function index(l){
   return cache[l]??=Promise.all([fetch(`scan/${l}.bin`),fetch(`scan/${l}.json`),A.load(l)]).then(async([b,k])=>{
     if(!b.ok||!k.ok) throw 0;
     for(const s of KATALOG[l]) for(const c of s.c) cards.set(c.key,c);
     const keys=[]; for(const [id,cs] of await k.json()) for(const c of cs.split('\n')) keys.push(`${l}|${id}|${c}`);
+    const drin=new Set(keys); for(const s of KATALOG[l]) for(const c of s.c) if(!drin.has(c.key)){
+      if(c[2]) zeigt.has(c[2])?zeigt.get(c[2]).push(c.key):zeigt.set(c[2],[c.key]);
+      if(c[1]) ((ohne[l]??={})[c[1]]??=[]).push(c);
+    }
     return Object.assign(parse(await b.arrayBuffer(),keys),{l});
   }).catch(e=>{ delete cache[l]; throw e; });
 }
 const hint=t=>$('hint').textContent=t;
-const READY='Karte in den Rahmen halten. Sie wird von selbst erkannt.';
+const ERFASST='Schon erfasst. Halte die nächste Karte in den Rahmen.', READY='Karte in den Rahmen halten. Sie wird von selbst erkannt.';
 async function open(api){
   A=api; $=A.$; if(!wired) wire(); main=A.first; skip=new Set();
   $('scan').showModal(); document.activeElement?.blur(); reset(); prepare(); camera();
@@ -231,6 +235,15 @@ const full=(ix,im)=>merge(match(ix,im,[ort,...around(82,114.5,126)]),on.filter(x
 let lp=null, reads=0;
 function read(h,feinbild,k){ if(!netz) return; const p=lies(netz,schriftbild(feinbild,h.pose,k)); lp=lp?lp.map((v,i)=>v+p[i]):p; reads++; }
 const spricht=()=>{ if(!lp) return null; const M=Math.max(...lp), p=lp.map(v=>Math.exp(v-M)), s=p.reduce((a,b)=>a+b,0), i=p.indexOf(1); return {l:SPR[i],p:1/s}; };
+// Passt die Schrift zu keinem Fund, kommen die Karten dieser Sprache ohne eigenen Abdruck dran: erst die mit demselben Bild, sonst die mit
+// demselben Namen, zeitlich nächste Ausgabe zuerst. Die Nummer ist dann nur geraten, darum gilt das als unsicher
+function leihen(h){
+  const g=spricht(); if(!g||g.p<.6||h.some(x=>x.l===g.l&&x.s>=h[0].s-.06)) return h;
+  const o=cards.get(h[0].k), t=Date.parse(o?.set.d)||0, fern=c=>Math.abs((Date.parse(c.set.d)||0)-t);
+  let neu=[...new Set(h.filter(x=>x.s>=h[0].s-TWIN).flatMap(x=>zeigt.get(cards.get(x.k)?.[2])||[]))].filter(k=>k.startsWith(g.l+'|')).map(k=>({k,s:h[0].s,l:g.l}));
+  if(!neu.length&&o&&g.p>=.8) neu=[...ohne[g.l]?.[o[1]]||[]].sort((a,b)=>fern(a)-fern(b)).slice(0,8).map(c=>({k:c.key,s:h[0].s,l:g.l,u:1}));
+  const r=[...neu,...h]; r.pose=h.pose; return r;
+}
 const fein=()=>gx2.getImageData(0,0,gc.width,gc.height);
 function look(force){
   const im=frame(); if(!im) return;
@@ -238,7 +251,7 @@ function look(force){
   const same=q=>q&&h.some(x=>x.k===q&&x.s>=h[0].s-TWIN); // gleiche Motive zählen als dieselbe Karte
   if(force){ lp=null; reads=0; return urteil(ix,im,true); }
   const good=h[0].s>=LIVE;
-  if(good&&h.some(x=>skip.has(x.k)&&x.s>=h[0].s-TWIN)){ gone=0; return hint('Schon erfasst. Halte die nächste Karte in den Rahmen.'); }
+  if(good&&h.some(x=>skip.has(x.k)&&x.s>=h[0].s-TWIN)){ gone=0; return hint(ERFASST); }
   if(!good&&skip.size&&++gone>3) skip=new Set(); // Karte ist weg: dieselbe darf danach wieder gescannt werden
   streak=good?same(lastKey)?streak+1:1:0; lastKey=good?k:''; if(streak<2){ lp=null; reads=0; }
   $('guide').className=good?'hit':'busy';
@@ -246,20 +259,22 @@ function look(force){
   if(good&&streak>=2) urteil(ix,im,false);
 }
 function urteil(ix,im,force){
-  let h=full(ix,im); read(h,fein(),FEIN); const s=spricht();
+  const h=full(ix,im);
+  if(!force&&h.some(x=>skip.has(x.k)&&x.s>=h[0].s-.06)){ h.forEach(x=>x.s>=h[0].s-.06&&skip.add(x.k)); gone=0; return hint(ERFASST); } // eben eingetragen, nur in einer anderen Liste gefunden
+  read(h,fein(),FEIN); const s=spricht();
   const mehr=new Set(h.filter(x=>x.s>=h[0].s-.09).map(x=>x.l)).size>1||on.length<A.LANGS.length;
   if(s&&mehr&&!force&&s.p<.97&&reads<5) return hint('Kurz ruhig halten, ich lese die Schrift …');
   if(s&&s.p>=.6&&!on.some(x=>x.l===s.l)){ // Liste dieser Sprache lädt noch: vorziehen und kurz warten
     hint('Karte gefunden. Ihre Sprache wird noch geladen …'); busy=true; const me=prep;
-    index(s.l).then(add).catch(()=>{}).then(()=>{ busy=false; if(me!==prep||!$('scan').open||!$('res').hidden) return; if(!force) A.buzz(40); show(sprich(full(ix,im),lp)); });
+    index(s.l).then(add).catch(()=>{}).then(()=>{ busy=false; if(me!==prep||!$('scan').open||!$('res').hidden) return; if(!force) A.buzz(40); show(sprich(leihen(full(ix,im)),lp)); });
     return;
   }
-  if(!force) A.buzz(40); show(sprich(h,lp));
+  if(!force) A.buzz(40); show(sprich(leihen(h),lp));
 }
 function show(h){
-  hits=h.map(x=>({c:cards.get(x.k),s:x.s,m:x.m,l:x.l})).filter(x=>x.c).slice(0,24); sel=0;
+  hits=h.map(x=>({c:cards.get(x.k),s:x.s,m:x.m,l:x.l,u:x.u})).filter(x=>x.c).slice(0,24); sel=0;
   if(!hits.length) return;
-  const sure=(hits[0].m??hits[0].s)>=SURE;
+  const sure=!hits[0].u&&(hits[0].m??hits[0].s)>=SURE;
   $('res').hidden=false; $('resIn').innerHTML=`<div id="one"></div><h2>${sure?'Doch eine andere?':'Ist eine davon richtig?'}</h2><div class="alts">${hits.map((x,i)=>`<button data-i="${i}">${pic(x.c)}${A.esc(A.label(x.c))}<br>${A.esc([A.KURZ[x.l],A.nr(x.c),x.c[5],x.c.set.n].filter(Boolean).join(' · '))}</button>`).join('')}</div><button class="btn" id="byName">Nach Name oder Nummer suchen</button>`;
   one(sure);
 }
@@ -297,7 +312,7 @@ async function photo(file){
     }
     read(f,sx.getImageData(0,0,st.width,st.height),st.width/cv.width); const s=spricht();
     if(s&&!on.some(x=>x.l===s.l)) add(await index(s.l).catch(()=>null));
-    show(sprich(merge(f,on.filter(x=>x.l!==f[0].l),im),lp));
+    show(sprich(leihen(merge(f,on.filter(x=>x.l!==f[0].l),im)),lp));
   }catch(e){ reset(); hint('Dieses Foto lässt sich nicht lesen. Versuch es mit einem anderen.'); }
   busy=false;
 }

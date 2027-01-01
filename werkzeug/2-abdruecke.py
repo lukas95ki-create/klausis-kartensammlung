@@ -36,7 +36,7 @@ Sw=W.T@W/len(W); Sw+=np.eye(len(Sw))*np.trace(Sw)/len(Sw)*.02
 v,V=eigh(St,Sw,subset_by_index=[len(St)-D,len(St)-1]); print('Trennschärfe',v[::-1][[0,10,50,95]].round(1))
 M=(V.T).astype(np.float32); P=(F-mean)@M.T; P/=np.linalg.norm(P,axis=1,keepdims=True); Q=np.clip(np.round(P*127*1.0),-127,127).astype(np.int8)
 # Reihenfolge der Karten aus dem Katalog
-js="globalThis.window=globalThis;const fs=require('fs');for(const l of ['de','en','ja','ko','zh','tw'])(0,eval)(fs.readFileSync(process.argv[1]+'/katalog/'+l+'.js','utf8'));const o={};for(const l in KATALOG)o[l]=KATALOG[l].map(s=>[s.id,s.c.filter(c=>c[4]!=='bsp'&&!String(c[7]||'').startsWith('cm')).map(c=>[String(c[7]||c[0]),c[2]||c[6]||''])]).filter(x=>x[1].length);process.stdout.write(JSON.stringify(o))"
+js="globalThis.window=globalThis;const fs=require('fs');for(const l of ['de','en','ja','ko','zh','tw'])(0,eval)(fs.readFileSync(process.argv[1]+'/katalog/'+l+'.js','utf8'));const o={};for(const l in KATALOG){const cm=c=>String(c[7]||'').startsWith('cm'),reg=new Set(KATALOG[l].flatMap(s=>s.c.filter(c=>c[4]!=='bsp'&&!cm(c)).map(c=>c[2])));o[l]=KATALOG[l].map(s=>[s.id,s.c.filter(c=>c[4]!=='bsp'&&(!cm(c)||!reg.has(c[2]))).map(c=>[String(c[7]||c[0]),c[2]||c[6]||''])]).filter(x=>x[1].length)}process.stdout.write(JSON.stringify(o))"
 kat=json.loads(subprocess.check_output(['node','-e',js,root]))
 os.makedirs(root+'/scan',exist_ok=True)
 for l,sets in kat.items():

@@ -1,9 +1,19 @@
-# Spracherkennung im Scanner: Zwischenstand, noch nicht live
+# Spracherkennung im Scanner
 
-Ziel: Bei gleichem Motiv entscheidet allein die Schrift auf der Karte über die Sprache, die Auswahl im Scanner fällt weg.
+Bei gleichem Motiv entscheidet allein die Schrift auf der Karte über die Sprache. Gemessen am 01.01.2027 mit Karten, die nicht zum Lernen dienten, je ein nachgestelltes Kamerabild:
 
-- Fertig: Rechenweg in `scan.js` (`schriftbild`, `lies`, `sprich`), Ablauf mit mehreren Bildern und Warten auf die passende Liste, Sprachauswahl entfernt, Mess-Skripte. JavaScript und PyTorch rechnen gleich.
-- Noch zu schwach: das Netz `netz1.pt` (35 Minuten gelernt). Testkarten je 150, Sprache vorn richtig: de 121, en 120, ja 122, ko 125, zh 143, tw 52. Ohne Netz: 137, 93, 144, 150, 136, 116. So nicht live schalten.
-- Kein Fehler im Ausschnitt: die Karte liegt gerade und scharf im Bild (`dump.js`). Das Netz neigt aber stark zu Chinesisch, achtet also wohl auf Schärfe und Bildquelle statt auf Buchstaben.
-- Nächste Schritte: das Artwork weglassen (nur Namenszeile und untere Hälfte), viel länger lernen, mit AMX/bf16 rechnen (die CPU kann es), Testbilder wie in `mk2.py` auch zum Lernen, Bildquellen mischen. Danach `ev4.js` für alle sechs Sprachen und `e2e.js` im Browser.
-- Lernbilder neu holen: `node laden.js 2000`, dann `python wm.py`.
+| Sprache | Karten | ohne Schrift richtig | mit Schrift richtig |
+|---|---|---|---|
+| de | 146 | 128 | 144 |
+| en | 144 | 90 | 142 |
+| ja | 148 | 136 | 148 |
+| ko (ohne Wasserzeichen) | 149 | 67 | 148 |
+| zh | 148 | 134 | 147 |
+| tw | 150 | 120 | 142 |
+
+War das Netz zu mindestens 97 % sicher, lag es nie falsch. Im Livebild zählen bis zu fünf Bilder zusammen.
+
+- Gelernt: 20 Minuten, dann 30 Minuten weiter mit mehr Deutsch, Englisch, Chinesisch und Taiwan (`train2.py 20 n2.pt`, `train2.py 30 n3.pt n2.pt`), 27.000 Bilder.
+- Am ersten Versuch lag falsch: ganzes Kartenbild statt nur Text, zu wenig Unschärfe beim Lernen, Wasserzeichen der koreanischen Bilder. Das Netz hatte sich die Bildquelle gemerkt.
+- Karten ohne eigenes Originalbild haben keinen Fingerabdruck. Findet der Scanner das Motiv in einer anderen Sprache, leiht `leihen()` in `scan.js` die passende Karte über das Beispielbild oder den Namen (dann „Unsicher“).
+- Offen: gleiche Motive innerhalb einer Sprache (Nachdrucke) unterscheidet der Scanner nicht, er weist nur darauf hin.
