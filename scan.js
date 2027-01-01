@@ -91,41 +91,52 @@ function anywhere(W,H){
 // In allen Sprachen nachsehen: h ist der Fund in der ersten, die übrigen prüfen nur noch dieselbe Stelle
 function merge(h,others,im,rounds=2){
   const l=[...h]; for(const ix of others) l.push(...match(ix,im,[h.pose],1,rounds).slice(0,8));
-  l.sort((a,b)=>b.s-a.s); const r=l.slice(0,24); r.pose=h.pose; return r;
+  l.sort((a,b)=>b.s-a.s); l.pose=h.pose; return l;
 }
-/* ---------- Sprache der Karte: liest die Schrift auf dem ganzen Kartenbild, 288×400 Punkte grau ---------- */
-// Kleines Faltungsnetz, gelernt mit werkzeug/schrift/. Gewichte: scan/schrift.bin (Float32, Schicht für Schicht erst Matrix, dann Versatz)
-const SPR=['de','en','ja','ko','zh','tw'], SW=288, SH=400;
-const NETZ=[[1,12,5,2,1],[12,24,3,2,1],[24,24,3,1,24,1],[24,40,1,1,1],[40,40,3,2,40,1],[40,72,1,1,1],[72,72,3,1,72,1],[72,72,1,1,1,0,1],[72,72,3,1,72,1],[72,72,1,1,1,0,1],[72,7,1,1,1,1]]; // rein, raus, Kante, Schritt, Gruppen, ohne ReLU, dazu Eingang der Vorschicht
-function falte(x,H,W,w,o,[C,O,k,st,g,lin]){
-  const p=k>>1, h=((H+2*p-k)/st|0)+1, b=((W+2*p-k)/st|0)+1, c=C/g, y=new Float32Array(O*h*b), N=O*c*k*k;
-  for(let q=0;q<O;q++){
-    const Y=q*h*b, i0=(q/(O/g)|0)*c; y.fill(w[o+N+q],Y,Y+h*b);
-    for(let i=0,j=o+q*c*k*k;i<c;i++) for(let ky=0;ky<k;ky++) for(let kx=0;kx<k;kx++,j++){
-      const v=w[j], a0=Math.max(0,Math.ceil((p-kx)/st)), a1=Math.min(b-1,(W-1+p-kx)/st|0);
-      for(let r=0;r<h;r++){ const z=r*st+ky-p; if(z<0||z>=H) continue;
-        for(let a=a0,e=Y+r*b+a0,f=((i0+i)*H+z)*W+a0*st+kx-p;a<=a1;a++,e++,f+=st) y[e]+=v*x[f]; }
+/* ---------- Sprache der Karte: liest die Schrift in Namenszeile und unterer Hälfte ---------- */
+// Karte 288×400 Punkte grau, davon die Zeilen 0-59 und 196-399. Das Artwork bleibt weg, es verrät nichts über die Sprache.
+// Kleines Faltungsnetz, gelernt mit werkzeug/schrift/. Gewichte: scan/schrift.bin, erst je Schicht Maß und Versatz (Float32), dann die Matrizen (Int8)
+const SPR=['de','en','ja','ko','zh','tw'], SW=288, SH=400, ZEILEN=[...Array(264).keys()].map(y=>y<60?y:y+136);
+const NETZ=[[1,16,5,2],[16,32,3,2],[32,48,3,2],[48,64,3,1],[64,96,3,2],[96,96,3,1,1],[96,7,1,1,2]]; // rein, raus, Kante, Schritt, 1: Eingang dazu, 2: ohne ReLU
+function netzlesen(buf){
+  let f=0, q=4*2*NETZ.reduce((a,n)=>a+n[1],0);
+  return NETZ.map(([C,O,k])=>{ const m=new Float32Array(buf,f,O), b=new Float32Array(buf,f+4*O,O), N=C*k*k, v=new Int8Array(buf,q,O*N), w=new Float32Array(O*N); f+=8*O; q+=O*N;
+    for(let i=0;i<w.length;i++) w[i]=v[i]*m[i/N|0]; return {w,b}; });
+}
+// Faltung. Bild liegt Kanal für Kanal, am Rand mit Nullen aufgefüllt; vier Eingangskanäle auf einmal
+function falte(x,H,W,{w,b},[C,O,k,st,art]){
+  const p=k>>1, P=W+2*p, Q=H+2*p, h=((Q-k)/st|0)+1, l=((P-k)/st|0)+1, y=new Float32Array(O*h*l), z=p?new Float32Array(C*P*Q):x;
+  if(p) for(let c=0;c<C;c++) for(let r=0;r<H;r++) z.set(x.subarray((c*H+r)*W,(c*H+r+1)*W),(c*Q+r+p)*P+p);
+  for(let o=0;o<O;o++){
+    const Y=y.subarray(o*h*l,(o+1)*h*l).fill(b[o]);
+    for(let c=0;c<C;c++) for(let ky=0;ky<k;ky++){
+      const j=((o*C+c)*k+ky)*k, w0=w[j], w1=k>1?w[j+1]:0, w2=k>1?w[j+2]:0, w3=k>3?w[j+3]:0, w4=k>3?w[j+4]:0;
+      for(let r=0,e=0;r<h;r++){ let f=(c*Q+r*st+ky)*P;
+        if(k===3) for(const E=e+l;e<E;e++,f+=st) Y[e]+=w0*z[f]+w1*z[f+1]+w2*z[f+2];
+        else if(k===1) for(const E=e+l;e<E;e++,f++) Y[e]+=w0*z[f];
+        else for(const E=e+l;e<E;e++,f+=st) Y[e]+=w0*z[f]+w1*z[f+1]+w2*z[f+2]+w3*z[f+3]+w4*z[f+4]; }
     }
-    if(!lin) for(let e=Y;e<Y+h*b;e++) if(y[e]<0) y[e]=0;
+    if(art!==2) for(let e=0;e<Y.length;e++) if(Y[e]<0) Y[e]=0;
+    if(art===1) for(let e=0,f=o*h*l;e<Y.length;e++) Y[e]+=x[f+e];
   }
-  return [y,h,b,o+N+O];
+  return [y,h,l];
 }
 // Karte aus dem scharfen Bild holen: je Punkt 2×2 Tastungen, damit feine Schrift nicht flimmert. k: scharfes Bild zu Suchbild
 function schriftbild(im,[cx,cy,w,rot],k=1){
-  const {data:d,width:W,height:H}=im, o=new Float32Array(SW*SH), m=w*k*(CW/(CW-1))/SW/2, c=Math.cos(rot)*m, s=Math.sin(rot)*m, X0=(cx+.5)*k-.5, Y0=(cy+.5)*k-.5;
-  for(let y=0;y<2*SH;y++) for(let x=0;x<2*SW;x++){
-    const u=x-SW+.5, v=y-SH+.5; let X=X0+u*c-v*s, Y=Y0+u*s+v*c;
+  const {data:d,width:W,height:H}=im, o=new Float32Array(SW*ZEILEN.length), m=w*k*(CW/(CW-1))/SW/2, c=Math.cos(rot)*m, s=Math.sin(rot)*m, X0=(cx+.5)*k-.5, Y0=(cy+.5)*k-.5;
+  ZEILEN.forEach((z,r)=>{ for(let t=0;t<2;t++) for(let x=0;x<2*SW;x++){
+    const u=x-SW+.5, v=2*z+t-SH+.5; let X=X0+u*c-v*s, Y=Y0+u*s+v*c;
     X=X<0?0:X>W-1.01?W-1.01:X; Y=Y<0?0:Y>H-1.01?H-1.01:Y;
     const x0=X|0,y0=Y|0,fx=X-x0,fy=Y-y0,p=(y0*W+x0)*4,q=p+W*4;
-    o[(y>>1)*SW+(x>>1)]+=(1-fy)*((1-fx)*(.299*d[p]+.587*d[p+1]+.114*d[p+2])+fx*(.299*d[p+4]+.587*d[p+5]+.114*d[p+6]))+fy*((1-fx)*(.299*d[q]+.587*d[q+1]+.114*d[q+2])+fx*(.299*d[q+4]+.587*d[q+5]+.114*d[q+6]));
-  }
-  let a=0,b=0; for(const v of o) a+=v; a/=o.length; for(const v of o) b+=(v-a)*(v-a); b=Math.sqrt(b/o.length)+8;
+    o[r*SW+(x>>1)]+=(1-fy)*((1-fx)*(.299*d[p]+.587*d[p+1]+.114*d[p+2])+fx*(.299*d[p+4]+.587*d[p+5]+.114*d[p+6]))+fy*((1-fx)*(.299*d[q]+.587*d[q+1]+.114*d[q+2])+fx*(.299*d[q+4]+.587*d[q+5]+.114*d[q+6]));
+  } });
+  let a=0,b=0; for(let i=0;i<o.length;i++) a+=o[i]/=4; a/=o.length; for(const v of o) b+=(v-a)*(v-a); b=Math.sqrt(b/o.length)+8;
   for(let i=0;i<o.length;i++) o[i]=(o[i]-a)/b;
   return o;
 }
 // Wie gut passt jede Sprache? Logarithmen der Wahrscheinlichkeiten in der Reihenfolge von SPR
-function lies(w,x){
-  let H=SH,W=SW,o=0,vor; for(const n of NETZ){ const y=falte(x,H,W,w,o,n); if(n[6]) for(let i=0;i<y[0].length;i++) y[0][i]+=vor[i]; if(n[4]>1) vor=x; [x,H,W,o]=y; }
+function lies(netz,x){
+  let H=ZEILEN.length,W=SW; NETZ.forEach((n,i)=>{ [x,H,W]=falte(x,H,W,netz[i],n); });
   const n=H*W, z=new Array(6).fill(0); let m=-1e9,t=0; for(let i=0;i<n;i++) m=Math.max(m,x[6*n+i]);
   for(let i=0;i<n;i++){ const g=Math.exp(x[6*n+i]-m); t+=g; for(let l=0;l<6;l++) z[l]+=g*x[l*n+i]; }
   const e=z.map(v=>v/t), M=Math.max(...e), S=Math.log(e.reduce((a,v)=>a+Math.exp(v-M),0)); return e.map(v=>v-M-S);
@@ -136,7 +147,7 @@ function sprich(h,lp){
 }
 const GEWICHT=.015;
 const LIVE=.84, SURE=.74, TWIN=.04; // Schwellen, siehe README.md
-if(typeof module!=='undefined'){ module.exports={feat,sample,parse,match,merge,around,quick,anywhere,schriftbild,lies,sprich,SPR,NF,CW,CH}; }
+if(typeof module!=='undefined'){ module.exports={feat,sample,parse,match,merge,around,quick,anywhere,schriftbild,netzlesen,lies,sprich,SPR,NF,CW,CH}; }
 else{
 
 /* ---------- Oberfläche ---------- */
@@ -163,7 +174,8 @@ let loading=null, netz=null;
 const add=ix=>{ if(ix&&!on.includes(ix)) on.push(ix); };
 function prepare(){
   const me=++prep; on=[];
-  netz||fetch('scan/schrift.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ if(b) netz=new Float32Array(b); }).catch(()=>{}); hint('Kartenliste wird geladen …'); $('shoot').disabled=true;
+  netz||fetch('scan/schrift.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ if(b) netz=netzlesen(b); }).catch(()=>{});
+  hint('Kartenliste wird geladen …'); $('shoot').disabled=true;
   return loading=(async()=>{
     for(const l of [main,...A.LANGS.map(x=>x[0]).filter(x=>x!==main)]){
       const ix=await index(l).catch(()=>null); if(me!==prep) return; if(ix){ add(ix); if(on.length===1) ready(); }
@@ -202,11 +214,14 @@ function loop(){
   clearTimeout(timer);
   timer=setTimeout(()=>{ if(stream&&on.length&&!busy&&$('res').hidden&&!document.hidden) look(false); if(stream) loop(); },220);
 }
-// Beste Sprache für dieses Bild. Die zuletzt gescannte ist zuerst dran, passt sie sicher, bleibt es dabei
+// Beste Liste für dieses Bild. Die vom letzten Treffer ist zuerst dran. Langsame Geräte prüfen je Bild nur zwei Listen, reihum
+let heiss=null;
 function best(im,force){
-  let b=null; const t=performance.now(), l=slow&&!force&&on.length>2?[on[0],on[1+tick++%(on.length-1)]]:on;
+  const o=heiss&&on.includes(heiss)?[heiss,...on.filter(x=>x!==heiss)]:on;
+  let b=null; const t=performance.now(), l=slow&&!force&&o.length>2?[o[0],o[1+tick++%(o.length-1)]]:o;
   for(const ix of l){ const h=match(ix,im,quick(82,114.5,126),1,2); if(!b||h[0].s>b.h[0].s) b={h,ix}; if(b.h[0].s>=LIVE) break; }
   if(l.length===on.length&&on.length>2) slow=performance.now()-t>260;
+  heiss=b.h[0].s>=LIVE?b.ix:null;
   return b;
 }
 const full=(ix,im)=>merge(match(ix,im,around(82,114.5,126)),on.filter(x=>x!==ix),im);
@@ -231,7 +246,7 @@ function look(force){
 function urteil(ix,im,force){
   let h=full(ix,im); read(h,fein(),FEIN); const s=spricht();
   const mehr=new Set(h.filter(x=>x.s>=h[0].s-.09).map(x=>x.l)).size>1||on.length<A.LANGS.length;
-  if(s&&mehr&&!force&&s.p<.97&&reads<6) return hint('Kurz ruhig halten, ich lese die Schrift …');
+  if(s&&mehr&&!force&&s.p<.97&&reads<5) return hint('Kurz ruhig halten, ich lese die Schrift …');
   if(s&&s.p>=.6&&!on.some(x=>x.l===s.l)){ // Liste dieser Sprache lädt noch: vorziehen und kurz warten
     hint('Karte gefunden. Ihre Sprache wird noch geladen …'); busy=true; const me=prep;
     index(s.l).then(add).catch(()=>{}).then(()=>{ busy=false; if(me!==prep||!$('scan').open||!$('res').hidden) return; if(!force) A.buzz(40); show(sprich(full(ix,im),lp)); });
@@ -240,7 +255,7 @@ function urteil(ix,im,force){
   if(!force) A.buzz(40); show(sprich(h,lp));
 }
 function show(h){
-  hits=h.map(x=>({c:cards.get(x.k),s:x.s,m:x.m,l:x.l})).filter(x=>x.c); sel=0;
+  hits=h.map(x=>({c:cards.get(x.k),s:x.s,m:x.m,l:x.l})).filter(x=>x.c).slice(0,24); sel=0;
   if(!hits.length) return;
   const sure=(hits[0].m??hits[0].s)>=SURE;
   $('res').hidden=false; $('resIn').innerHTML=`<div id="one"></div><h2>${sure?'Doch eine andere?':'Ist eine davon richtig?'}</h2><div class="alts">${hits.map((x,i)=>`<button data-i="${i}">${pic(x.c)}${A.esc(A.label(x.c))}<br>${A.esc([A.KURZ[x.l],A.nr(x.c),x.c[5],x.c.set.n].filter(Boolean).join(' · '))}</button>`).join('')}</div><button class="btn" id="byName">Nach Name oder Nummer suchen</button>`;
