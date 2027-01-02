@@ -14,7 +14,8 @@ function einrichten() {
   b.getRange(1, 1, 1, 5).setValues([['Karte', 'Anzahl', 'Geändert', 'Stand', 'Woher, wann, Wert']]);
   var e = tab.getSheetByName('Einrichtung') || tab.insertSheet('Einrichtung');
   e.getRange(1, 1, 3, 1).setValues([['Web-App-URL hier rechts einfügen:'], ['Link für Klausi (geheim halten):'], ['Diesen Link auf jedem Gerät einmal öffnen.']]);
-  e.getRange(2, 2).setFormula('=IF(B1="","",IFERROR("https://lukas95ki-create.github.io/klausis-kartensammlung/#sync="&REGEXEXTRACT(B1,"/s/([A-Za-z0-9_-]+)/exec")&".' + key + '","Das ist nicht die Web-App-URL. Sie endet auf /exec."))');
+  // Semikolons gelten in jeder Tabellensprache, Kommas in deutschen Tabellen nicht
+  e.getRange(2, 2).setFormula('=IF(B1="";"";IFERROR("https://lukas95ki-create.github.io/klausis-kartensammlung/#sync="&REGEXEXTRACT(B1;"/s/([A-Za-z0-9_-]+)/exec")&".' + key + '";"Das ist nicht die Web-App-URL. Sie endet auf /exec."))');
   e.setColumnWidth(1, 260); e.setColumnWidth(2, 700);
   tab.setActiveSheet(e);
 }
